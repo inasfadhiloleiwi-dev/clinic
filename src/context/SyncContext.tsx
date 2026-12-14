@@ -10,9 +10,7 @@ import {
 } from 'react'
 import { getAuthSession, subscribeToAuth } from '../lib/auth'
 import {
-  hasLocalDataToSync,
-  pullRemoteIntoLocal,
-  pushLocalToCloud,
+  syncWithDrive,
 } from '../services/dataSyncCoordinator'
 import {
   getStoredDriveToken,
@@ -39,7 +37,7 @@ type SyncContextValue = {
   statusMessage: string
   driveEmail: string | null
   lastSyncedAt: number | null
-  triggerSync: (options?: { pull?: boolean }) => Promise<boolean>
+  triggerSync: () => Promise<boolean>
   notifyDataChanged: () => void
 }
 
@@ -95,13 +93,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
     autoSyncTimerRef.current = window.setTimeout(() => {
       void (async () => {
-        if (!(await hasLocalDataToSync())) {
-          setStatus('idle')
-          return
-        }
         setStatus('syncing')
         try {
-          await pushLocalToCloud()
+          await syncWithDrive()
           markSyncSuccess()
         } catch (e) {
           console.error('Auto sync failed:', e)
@@ -145,14 +139,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const runSync = useCallback(
-    async (uid?: string, options?: { pull?: boolean }): Promise<boolean> => {
+    async (): Promise<boolean> => {
       if (syncInFlightRef.current) return syncInFlightRef.current
 
       if (!online) {
         setStatus('offline')
         return false
       }
-      const sessionUid = uid ?? getAuthSession()?.uid
       const canDrive =
         usesGoogleDrive() && isDriveAccountLinked() && Boolean(getStoredDriveToken())
 
@@ -165,14 +158,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
       const task = (async () => {
         try {
-          if (options?.pull && sessionUid) {
-            try {
-              await pullRemoteIntoLocal()
-            } catch (e) {
-              console.warn('Pull skipped:', e)
-            }
-          }
-          await pushLocalToCloud()
+          await syncWithDrive()
           markSyncSuccess()
           return true
         } catch (e) {
@@ -195,8 +181,29 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       if (!user) return
       const canDrive =
         usesGoogleDrive() && isDriveAccountLinked() && Boolean(getStoredDriveToken())
-      if (canDrive) void runSync(user.uid, { pull: true })
+      if (canDrive) void runSync()
     })
+  }, [runSync])
+
+  // Bring in changes made on other devices: when the app comes back to the
+  // screen, when the connection returns, and every minute while it is open.
+  useEffect(() => {
+    const canDrive = () =>
+      Boolean(getAuthSession()) &&
+      usesGoogleDrive() &&
+      isDriveAccountLinked() &&
+      Boolean(getStoredDriveToken())
+    const tick = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && canDrive()) void runSync()
+    }
+    const timer = window.setInterval(tick, 60_000)
+    document.addEventListener('visibilitychange', tick)
+    window.addEventListener('online', tick)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+      window.removeEventListener('online', tick)
+    }
   }, [runSync])
 
   const value = useMemo(
@@ -205,8 +212,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       statusMessage: formatStatusMessage(status),
       driveEmail,
       lastSyncedAt,
-      triggerSync: (options?: { pull?: boolean }) =>
-        runSync(getAuthSession()?.uid, { pull: options?.pull ?? false }),
+      triggerSync: () => runSync(),
       notifyDataChanged,
     }),
     [status, driveEmail, lastSyncedAt, runSync, notifyDataChanged],

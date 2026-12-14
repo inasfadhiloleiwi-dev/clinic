@@ -5,6 +5,7 @@ import {
   writeJsonArray,
 } from '../services/fileStorage'
 import { notifySyncUi } from '../services/syncUiBridge'
+import { recordRemovedIds } from './deletions'
 
 export type TreatmentFormState = Record<string, string>
 
@@ -32,6 +33,7 @@ export async function saveTreatments(
   options?: SaveOptions,
 ): Promise<void> {
   try {
+    if (!options?.skipAutoSync) recordRemovedIds(await loadTreatments(), treatments)
     await writeJsonArray(TREATMENTS_FILE, treatments)
     if (!options?.skipAutoSync) notifySyncUi()
   } catch (error) {

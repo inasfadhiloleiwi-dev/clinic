@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { DATA_PULLED_EVENT } from '../../services/dataSyncCoordinator'
 import styles from './StorageData.module.css'
 import Confirmation from '../../components/ModalConfirmation/ModalConfirmation'
 import ModalNotification from '../../components/modalNotification/ModalNotification'
@@ -67,6 +68,13 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
 
   useEffect(() => { 
     refresh() 
+  }, [])
+
+  useEffect(() => {
+    const onPulled = () => void refresh()
+    window.addEventListener(DATA_PULLED_EVENT, onPulled)
+    return () => window.removeEventListener(DATA_PULLED_EVENT, onPulled)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const filtered = useMemo(() => {
