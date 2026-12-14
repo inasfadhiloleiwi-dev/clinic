@@ -34,6 +34,8 @@ export default function PatientTreatments({
   const [internalTreatments, setInternalTreatments] = useState<Treatment[]>([])
   const [drugSuggestions, setDrugSuggestions] = useState<string[]>([])
   const [allDrugs, setAllDrugs] = useState<string[]>([])
+  // Drugs the pharmacy marked as not available right now.
+  const [unavailableDrugs, setUnavailableDrugs] = useState<Set<string>>(new Set())
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [currentTreatmentIndex, setCurrentTreatmentIndex] = useState(-1)
   const [savedTreatmentsData, setSavedTreatmentsData] = useState<{ [key: string]: Treatment }>({})
@@ -90,13 +92,19 @@ export default function PatientTreatments({
       const savedTreatments = await loadTreatments()
       // Extract unique drug names from saved treatments
       const drugNames = new Set<string>()
+      const unavailable = new Set<string>()
       savedTreatments.forEach(treatment => {
         const dragName = treatment.values.dragName
         if (dragName && dragName.trim()) {
           drugNames.add(dragName.trim())
+          if (treatment.values.available === 'No') unavailable.add(dragName.trim())
         }
       })
-      const uniqueDrugs = Array.from(drugNames).sort()
+      setUnavailableDrugs(unavailable)
+      // Available drugs first, then the ones the pharmacy does not have.
+      const uniqueDrugs = Array.from(drugNames).sort(
+        (a, b) => Number(unavailable.has(a)) - Number(unavailable.has(b)) || a.localeCompare(b),
+      )
       setAllDrugs(uniqueDrugs)
       setDrugSuggestions(uniqueDrugs)
     } catch (error) {
@@ -351,6 +359,11 @@ export default function PatientTreatments({
                   onClick={() => selectDrug(drug)}
                 >
                   <Bi>{drug}</Bi>
+                  {unavailableDrugs.has(drug) ? (
+                    <span style={{ color: '#b91c1c', fontSize: '0.8em', marginInlineStart: 6 }}>⚠️ غير متوفر</span>
+                  ) : (
+                    <span style={{ color: '#0f766e', fontSize: '0.8em', marginInlineStart: 6 }}>✓ متوفر</span>
+                  )}
                 </div>
               ))}
             </div>

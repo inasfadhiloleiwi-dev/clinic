@@ -16,6 +16,7 @@ import appVersionRaw from '../../app-version.txt?raw'
 import { Bi } from '../../i18n/bi'
 import { isArabicEnabled, setArabicEnabled } from '../../i18n/translate'
 import { changeRoleCode, type UserRole } from '../../lib/auth'
+import TeamCard from './TeamCard'
 import {
   BACKUP_FOLDER_NAME,
   createBackup,
@@ -53,7 +54,7 @@ export default function Settings() {
   const [showNotification, setShowNotification] = useState(false)
   const [notificationMessage, setNotificationMessage] = useState('')
   const [syncBusy, setSyncBusy] = useState(false)
-  const [codeRole, setCodeRole] = useState<UserRole>('secretary')
+  const codeRole: UserRole = 'doctor'
   const [newCode, setNewCode] = useState('')
   const [codeBusy, setCodeBusy] = useState(false)
   const [backups, setBackups] = useState<BackupInfo[] | null>(null)
@@ -145,7 +146,7 @@ export default function Settings() {
   const handleDownloadBackup = async (b: BackupInfo) => {
     setBackupBusy(true)
     try {
-      downloadBackupToDevice(b.name, await readBackup(b.id))
+      downloadBackupToDevice(b.name, await readBackup(b))
     } catch (e) {
       console.error(e)
       notify('تعذر تنزيل النسخة.')
@@ -165,7 +166,7 @@ export default function Settings() {
     if (!ok) return
     setBackupBusy(true)
     try {
-      await restoreBackup(b.id)
+      await restoreBackup(b)
       await refreshBackups()
       notify('تم الاسترجاع بنجاح.')
     } catch (e) {
@@ -242,7 +243,7 @@ export default function Settings() {
             </div>
           </section>
 
-          <section className={styles.card}>
+          {profile?.role === 'doctor' && (<section className={styles.card}>
             <div className={styles.cardHeader}>
               <span className={`${styles.iconBadge} ${styles.iconDrive}`} aria-hidden>
                 🗄️
@@ -318,7 +319,7 @@ export default function Settings() {
                 )}
               </div>
             )}
-          </section>
+          </section>)}
 
           <section className={styles.card}>
             <div className={styles.cardHeader}>
@@ -345,6 +346,8 @@ export default function Settings() {
             </div>
           </section>
 
+          {profile?.role === 'doctor' && <TeamCard doctorEmail={profile.email} notify={notify} />}
+
           {profile?.role === 'doctor' && (
             <section className={styles.card}>
               <div className={styles.cardHeader}>
@@ -354,19 +357,11 @@ export default function Settings() {
                 <div>
                   <h2 className={styles.cardTitle}>Access codes · رموز الدخول</h2>
                   <p className={styles.cardDesc}>
-                    Change the Doctor or Secretary access code · تغيير رمز دخول الطبيبة أو السكرتيرة
+                    Change the doctor's access code · تغيير رمز دخول الطبيبة
                   </p>
                 </div>
               </div>
               <div className={styles.syncBlock} style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
-                <select
-                  value={codeRole}
-                  onChange={(e) => setCodeRole(e.target.value as UserRole)}
-                  style={{ padding: '0.5rem', borderRadius: 8, border: '1px solid #ccc' }}
-                >
-                  <option value="secretary">Secretary — السكرتيرة</option>
-                  <option value="doctor">Doctor — الطبيبة</option>
-                </select>
                 <input
                   type="password"
                   value={newCode}

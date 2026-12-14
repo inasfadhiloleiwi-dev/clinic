@@ -14,6 +14,7 @@ import Investigations from './9_Investigations'
 import LeisureHobbies from './10_LeisureHobbies'
 import DiagnosesAndNotes from './11_DiagnosesAndNotes'
 import PatientTreatments from './12_PatientTreatments'
+import { canSeeSection } from '../../../lib/roles'
 import { Bi } from '../../../i18n/bi'
 
 type Treatment = {
@@ -105,91 +106,91 @@ export default function GeriatricFields({ values, onFieldChange, onCloseAll, tre
       <h3 className={styles.sectionTitle}><Bi>👴👵 Geriatric Information</Bi></h3>
       
       {/* Render all section components */}
-      <BasicInformation 
+      {canSeeSection('Geriatric', 'BasicInformation') && (<BasicInformation 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <PhysicalMeasurements 
+      {canSeeSection('Geriatric', 'PhysicalMeasurements') && (<PhysicalMeasurements 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <PastMedicalSurgicalHistory 
+      {canSeeSection('Geriatric', 'PastMedicalSurgicalHistory') && (<PastMedicalSurgicalHistory 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <CurrentMedications 
+      {canSeeSection('Geriatric', 'CurrentMedications') && (<CurrentMedications 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <FunctionalAssessment 
+      {canSeeSection('Geriatric', 'FunctionalAssessment') && (<FunctionalAssessment 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <FallRiskAssessment 
+      {canSeeSection('Geriatric', 'FallRiskAssessment') && (<FallRiskAssessment 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <NutritionalAssessment 
+      {canSeeSection('Geriatric', 'NutritionalAssessment') && (<NutritionalAssessment 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <SocialEnvironmentalFactors 
+      {canSeeSection('Geriatric', 'SocialEnvironmentalFactors') && (<SocialEnvironmentalFactors 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <Investigations 
+      {canSeeSection('Geriatric', 'Investigations') && (<Investigations 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <LeisureHobbies 
+      {canSeeSection('Geriatric', 'LeisureHobbies') && (<LeisureHobbies 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <DiagnosesAndNotes 
+      {canSeeSection('Geriatric', 'DiagnosesAndNotes') && (<DiagnosesAndNotes 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
-      />
+      />)}
       
-      <PatientTreatments 
+      {canSeeSection('Geriatric', 'PatientTreatments') && (<PatientTreatments 
         values={values}
         onFieldChange={onFieldChange}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
         treatments={treatments}
         onTreatmentsChange={handleTreatmentsChange}
-      />
+      />)}
     </div>
   )
 }

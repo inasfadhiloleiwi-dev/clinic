@@ -12,7 +12,7 @@
 import { ALLOWED_EMAILS } from '../config'
 import { connectGoogleDrive, disconnectGoogleDrive, readJsonFromDrive, writeJsonToDrive } from '../services/googleDriveService'
 
-export type UserRole = 'doctor' | 'secretary'
+export type UserRole = 'doctor' | 'secretary' | 'pharmacy'
 
 export type AppUser = {
   uid: string
@@ -161,9 +161,9 @@ export async function signOut(): Promise<void> {
 }
 
 export function getRoleLabel(role: UserRole): string {
-  return role === 'doctor' ? 'Doctor' : 'Secretary'
+  return role === 'doctor' ? 'Doctor' : role === 'pharmacy' ? 'Pharmacy' : 'Secretary'
 }
 
 export function getRoleLabelAr(role: UserRole): string {
-  return role === 'doctor' ? 'الدكتورة' : 'السكرتيرة'
+  return role === 'doctor' ? 'الدكتورة' : role === 'pharmacy' ? 'الصيدلية' : 'السكرتيرة'
 }

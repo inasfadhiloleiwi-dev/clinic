@@ -17,3 +17,12 @@ export const ALLOWED_EMAILS = (import.meta.env.VITE_ALLOWED_EMAILS ?? '')
   .split(',')
   .map((e: string) => e.trim().toLowerCase())
   .filter(Boolean)
+
+/** Google Cloud project number (public), used by the Google Picker. */
+export const GOOGLE_PROJECT_NUMBER = '786045796464'
+
+/**
+ * Browser API key for the Google Picker (public by design; restrict it in Google Cloud
+ * to this website and to the Google Picker API only).
+ */
+export const GOOGLE_API_KEY = ((import.meta.env.VITE_GOOGLE_API_KEY ?? '').trim() || '')

@@ -14,6 +14,10 @@ import { getStoredDriveToken, readJsonFromDrive, writeJsonToDrive } from './goog
 import { isDriveAccountLinked, setLastSyncTimestamp, usesGoogleDrive } from './syncPreferences'
 import { StorageNotConfiguredError } from './fileStorage'
 import { DELETED_FILE, PATIENTS_FILE, TREATMENTS_FILE } from './storageConstants'
+import { readJsonById, writeJsonById } from './googleDriveService'
+import { findDoctorTeam, getCachedDoctorTeam } from './teamService'
+import { getAuthSession } from '../lib/auth'
+import { pickFrontValues } from '../lib/roles'
 
 /** Fired on window when a sync brought changes from another device into this one. */
 export const DATA_PULLED_EVENT = 'clinic-data-pulled'
@@ -61,9 +65,95 @@ function driveReady(): boolean {
   return usesGoogleDrive() && isDriveAccountLinked() && Boolean(getStoredDriveToken())
 }
 
+function sameValues(a: Record<string, string>, b: Record<string, string>): boolean {
+  const ka = Object.keys(a)
+  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k])
+}
+
+function sameVisit(a?: SavedRecord['visit'], b?: SavedRecord['visit']): boolean {
+  return (a?.status ?? '') === (b?.status ?? '') && (a?.at ?? 0) === (b?.at ?? 0)
+}
+
+/**
+ * Doctor only: brings what the secretary entered (team_front.json) into the private
+ * records, and sends the front-desk part of every record (and visit status) back.
+ * Returns true when private records changed.
+ */
+async function syncFrontDesk(): Promise<boolean> {
+  const team = await findDoctorTeam()
+  if (!team) return false
+  const remote = (await readJsonById<SavedRecord[]>(team.front)) ?? []
+  const front = Array.isArray(remote) ? remote : []
+  const deleted = loadDeletions()
+  const patients = await loadRecords()
+  const byId = new Map(patients.map((p) => [p.id, p]))
+  let privateChanged = false
+
+  for (const f of front) {
+    if (!f || typeof f.id !== 'string') continue
+    if (deleted[f.id] !== undefined && deleted[f.id] >= (f.updatedAt ?? 0)) continue
+    const p = byId.get(f.id)
+    const incoming = pickFrontValues(f.category, f.values ?? {})
+    if (!p) {
+      byId.set(f.id, { ...f, values: incoming, frontAt: f.updatedAt })
+      privateChanged = true
+      continue
+    }
+    // The secretary changed this record since the last exchange: her front-desk fields win.
+      if ((f.updatedAt ?? 0) > (p.frontAt ?? 0)) {
+      const merged: SavedRecord = {
+        ...p,
+        category: f.category ?? p.category,
+        values: { ...p.values, ...incoming },
+        visit: (f.visit?.at ?? 0) > (p.visit?.at ?? 0) ? f.visit : p.visit,
+        updatedAt: Math.max(p.updatedAt ?? 0, f.updatedAt ?? 0),
+        frontAt: f.updatedAt,
+      }
+      byId.set(p.id, merged)
+      privateChanged = true
+    }
+  }
+
+  const nextPatients = [...byId.values()].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+  if (privateChanged) await saveRecords(nextPatients, { skipAutoSync: true })
+
+  // Front copy = front-desk fields of every record the doctor keeps.
+  const frontById = new Map(front.filter((f) => f && typeof f.id === 'string').map((f) => [f.id, f]))
+  let frontChanged = false
+  const nextFront: SavedRecord[] = []
+  let frontAtBumped = false
+  for (const p of nextPatients) {
+    const values = pickFrontValues(p.category, p.values)
+    const f = frontById.get(p.id)
+    if (f && sameValues(pickFrontValues(f.category, f.values ?? {}), values) && sameVisit(f.visit, p.visit) && f.category === p.category) {
+      nextFront.push(f)
+      continue
+    }
+    const at = Math.max(p.updatedAt ?? 0, (f?.updatedAt ?? 0) + 1)
+    nextFront.push({ id: p.id, createdAt: p.createdAt, updatedAt: at, category: p.category, values, visit: p.visit })
+    if (p.frontAt !== at) {
+      p.frontAt = at
+      frontAtBumped = true
+    }
+    frontChanged = true
+  }
+  // Records removed by the doctor disappear from the front copy as well.
+  if (front.length !== nextFront.length) frontChanged = true
+  if (frontChanged) await writeJsonById(team.front, nextFront)
+  if (frontAtBumped) await saveRecords(nextPatients, { skipAutoSync: true })
+  return privateChanged
+}
+
 /** Two-way merge between this device and Drive. */
 export async function syncWithDrive(): Promise<void> {
   if (!driveReady()) throw new Error('Google Drive is not connected')
+  const role = getAuthSession()?.role ?? 'doctor'
+  if (role !== 'doctor') {
+    // Team members read and write the doctor's shared files directly; just refresh the screen.
+    setLastSyncTimestamp(Date.now())
+    window.dispatchEvent(new Event(DATA_PULLED_EVENT))
+    return
+  }
 
   const [remoteP, remoteT, remoteD] = await Promise.all([
     readJsonFromDrive<unknown>(PATIENTS_FILE),
@@ -80,7 +170,11 @@ export async function syncWithDrive(): Promise<void> {
 
   const deleted = mergeDeletions(localDeleted, driveDeleted)
   const patients = mergeRecords(localPatients, drivePatients, deleted)
-  const treatments = mergeRecords(localTreatments, driveTreatments, deleted)
+  // Once the team is set up, the shared drug list (edited by the pharmacy too) is the
+  // source of truth; the private treatments file is only kept as a copy of it.
+  const treatments = getCachedDoctorTeam()
+    ? localTreatments
+    : mergeRecords(localTreatments, driveTreatments, deleted)
 
   let localChanged = false
   try {
@@ -101,6 +195,13 @@ export async function syncWithDrive(): Promise<void> {
   if (!sameContent(driveTreatments, treatments)) await writeJsonToDrive(TREATMENTS_FILE, treatments)
   if (!sameMap(driveDeleted, deleted)) await writeJsonToDrive(DELETED_FILE, deleted)
 
+  let frontChanged = false
+  try {
+    frontChanged = await syncFrontDesk()
+  } catch (e) {
+    console.warn('Front desk sync skipped:', e)
+  }
+
   setLastSyncTimestamp(Date.now())
-  if (localChanged) window.dispatchEvent(new Event(DATA_PULLED_EVENT))
+  if (localChanged || frontChanged) window.dispatchEvent(new Event(DATA_PULLED_EVENT))
 }

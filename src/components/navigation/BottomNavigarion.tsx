@@ -1,6 +1,7 @@
 import styles from './BottomNavigarion.module.css'
 import { Bi } from '../../i18n/bi'
 import { attr } from '../../i18n/translate'
+import { allowedPages } from '../../lib/roles'
 
 export type PageKey =
   | 'home'
@@ -17,10 +18,11 @@ type SidebarProps = {
 }
 
 export default function Sidebar({ active, onSelect }: SidebarProps) {
+  const allowed = allowedPages()
   return (
     <aside className={styles.sidebar} dir="ltr">
       <nav className={styles.nav} aria-label="Main">
-        <button
+        {allowed.includes('home') && (<button
           className={`${styles.item} ${active === 'home' ? styles.active : ''}`}
           onClick={() => onSelect('home')}
           title={attr("Home")}
@@ -28,8 +30,8 @@ export default function Sidebar({ active, onSelect }: SidebarProps) {
         >
           <span className={styles.icon}>🏠</span>
           <span className={styles.label}><Bi>Home</Bi></span>
-        </button>
-        <button
+        </button>)}
+        {allowed.includes('storage') && (<button
           className={`${styles.item} ${active === 'storage' ? styles.active : ''}`}
           onClick={() => onSelect('storage')}
           title={attr("Patients")}
@@ -37,9 +39,9 @@ export default function Sidebar({ active, onSelect }: SidebarProps) {
         >
           <span className={styles.icon}>📦</span>
           <span className={styles.label}><Bi>Patients</Bi></span>
-        </button>
+        </button>)}
 
-        <button
+        {allowed.includes('treatmentsMain') && (<button
           className={`${styles.item} ${active === 'treatmentsMain' ? styles.active : ''}`}
           onClick={() => onSelect('treatmentsMain')}
           title={attr("Treatments")}
@@ -47,11 +49,11 @@ export default function Sidebar({ active, onSelect }: SidebarProps) {
         >
           <span className={styles.icon}>💊</span>
           <span className={styles.label}><Bi>Treatments</Bi></span>
-        </button>
+        </button>)}
 
 
 
-        <button
+        {allowed.includes('prescription') && (<button
           className={`${styles.item} ${active === 'prescription' ? styles.active : ''}`}
           onClick={() => onSelect('prescription')}
           title={attr("Prescription")}
@@ -59,9 +61,9 @@ export default function Sidebar({ active, onSelect }: SidebarProps) {
         >
           <span className={styles.icon}>📄</span>
           <span className={styles.label}><Bi>Prescription</Bi></span>
-        </button>
+        </button>)}
 
-        <button
+        {allowed.includes('settings') && (<button
           className={`${styles.item} ${active === 'settings' ? styles.active : ''}`}
           onClick={() => onSelect('settings')}
           title={attr("Settings")}
@@ -69,7 +71,7 @@ export default function Sidebar({ active, onSelect }: SidebarProps) {
         >
           <span className={styles.icon}>⚙️</span>
           <span className={styles.label}><Bi>Settings</Bi></span>
-        </button>
+        </button>)}
       </nav>
     </aside>
   )

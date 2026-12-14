@@ -18,6 +18,33 @@ import { getStoredDriveToken } from '../../services/googleDriveService'
 import { DATA_FOLDER_NAME } from '../../services/storageConstants'
 import { getDriveAccountEmail, isDriveAccountLinked, setStorageBackendMode } from '../../services/syncPreferences'
 import { Bi } from '../../i18n/bi'
+import {
+  confirmMemberLink,
+  getMemberLink,
+  linkMemberFromPicked,
+  type MemberRole,
+} from '../../services/teamService'
+import { isPickerConfigured, pickSharedClinicFiles } from '../../services/picker'
+
+type Who = 'doctor' | MemberRole
+const WHO_KEY = 'clinic_preferred_role'
+
+/** Role chosen by the link the person opened (?role=doctor|secretary|pharmacy), remembered on this device. */
+function initialWho(): Who | null {
+  const param = new URLSearchParams(window.location.search).get('role')
+  if (param === 'doctor' || param === 'secretary' || param === 'pharmacy') {
+    localStorage.setItem(WHO_KEY, param)
+    return param
+  }
+  const saved = localStorage.getItem(WHO_KEY)
+  return saved === 'doctor' || saved === 'secretary' || saved === 'pharmacy' ? saved : null
+}
+
+const WHO_LABEL: Record<Who, string> = {
+  doctor: '🩺 Doctor · الطبيبة',
+  secretary: '🗂️ Secretary · السكرتيرة',
+  pharmacy: '💊 Pharmacy · الصيدلية',
+}
 
 type LoginProps = {
   onSuccess: () => void
@@ -41,6 +68,8 @@ export default function Login({ onSuccess }: LoginProps) {
     type: 'error' as 'error' | 'success' | 'warning',
   })
   const [pendingNavigate, setPendingNavigate] = useState(false)
+  const [who, setWho] = useState<Who | null>(initialWho)
+  const [linking, setLinking] = useState(false)
 
   // Google sign-in is valid only while this browser session still holds a Drive token.
   const signedIn = Boolean(googleUser && isDriveReadyForUser(googleUser.email))
@@ -59,6 +88,59 @@ export default function Login({ onSuccess }: LoginProps) {
       setGoogleUser(user)
     })
   }, [finishLogin])
+
+  // A team member who already linked this device goes straight in.
+  useEffect(() => {
+    if (!googleUser || !isDriveReadyForUser(googleUser.email)) return
+    if (who !== 'secretary' && who !== 'pharmacy') return
+    const link = getMemberLink(googleUser.email)
+    if (!link) return
+    let cancelled = false
+    setLinking(true)
+    void confirmMemberLink(link)
+      .then((ok) => {
+        if (cancelled) return
+        if (ok) {
+          markPasswordVerified(googleUser.uid, ok.role, 'team')
+          finishLogin()
+        }
+      })
+      .finally(() => !cancelled && setLinking(false))
+    return () => {
+      cancelled = true
+    }
+  }, [googleUser, who, finishLogin])
+
+  const chooseWho = (w: Who) => {
+    localStorage.setItem(WHO_KEY, w)
+    setWho(w)
+  }
+
+  const handleLinkClinic = async () => {
+    if (!googleUser) return
+    if (!isPickerConfigured()) {
+      showError('ربط حسابات الفريق غير مفعّل بعد (مفتاح Google Picker غير مضاف).')
+      return
+    }
+    setLinking(true)
+    try {
+      const picked = await pickSharedClinicFiles()
+      if (picked.length === 0) return
+      const link = await linkMemberFromPicked(googleUser.email, picked)
+      markPasswordVerified(googleUser.uid, link.role, 'team')
+      setPendingNavigate(true)
+      showSuccess(
+        link.role === 'secretary'
+          ? 'تم ربط حساب السكرتيرة بالعيادة'
+          : 'تم ربط حساب الصيدلية بالعيادة',
+      )
+    } catch (err) {
+      console.error(err)
+      showError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setLinking(false)
+    }
+  }
 
   const showError = (message: string) => {
     setPendingNavigate(false)
@@ -167,11 +249,52 @@ export default function Login({ onSuccess }: LoginProps) {
             </>
           )}
 
-          {currentStep === 2 && googleUser && (
+          {currentStep === 2 && googleUser && !who && (
             <>
-              <h2 className={styles.stepTitle}><Bi>Step 2 — Doctor or Secretary</Bi></h2>
+              <h2 className={styles.stepTitle}>Step 2 — Who are you? · من أنت؟</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.75rem' }}>
+                {(['doctor', 'secretary', 'pharmacy'] as Who[]).map((w) => (
+                  <button key={w} type="button" className={styles.driveButton} onClick={() => chooseWho(w)}>
+                    {WHO_LABEL[w]}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className={styles.backLink} onClick={() => void handleBackToStep1()}>
+                ← Other Google account · حساب آخر
+              </button>
+            </>
+          )}
+
+          {currentStep === 2 && googleUser && (who === 'secretary' || who === 'pharmacy') && (
+            <>
+              <h2 className={styles.stepTitle}>{WHO_LABEL[who]}</h2>
               <p className={styles.driveHint} dir="rtl">
-                في أول دخول لكل صفة، الرمز الذي تكتبه يصبح رمز الدخول الخاص بها.
+                مرحباً <strong>{googleUser.email}</strong>. في أول دخول على هذا الجهاز اضغط «ربط بالعيادة»
+                واختر ملفات العيادة التي شاركتها الدكتورة معك (أسماؤها تبدأ بـ <strong>team_</strong>)،
+                ثم اضغط Select. لا يُحفظ أي شيء في درايفك؛ كل البيانات في درايف الدكتورة.
+              </p>
+              <button
+                type="button"
+                className={styles.driveButton}
+                disabled={linking}
+                onClick={() => void handleLinkClinic()}
+              >
+                {linking ? '…' : '🔗 Link to clinic · ربط بالعيادة'}
+              </button>
+              <button type="button" className={styles.backLink} onClick={() => setWho(null)}>
+                ← Change role · تغيير الصفة
+              </button>
+              <button type="button" className={styles.backLink} onClick={() => void handleBackToStep1()}>
+                ← Other Google account · حساب آخر
+              </button>
+            </>
+          )}
+
+          {currentStep === 2 && googleUser && who === 'doctor' && (
+            <>
+              <h2 className={styles.stepTitle}>Step 2 — Doctor · الطبيبة</h2>
+              <p className={styles.driveHint} dir="rtl">
+                في أول دخول، الرمز الذي تكتبه يصبح رمز دخول الطبيبة.
               </p>
               <PortalList
                 user={{

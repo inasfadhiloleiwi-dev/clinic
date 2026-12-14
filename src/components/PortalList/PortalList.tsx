@@ -31,13 +31,6 @@ const PORTALS: {
     icon: '👩‍⚕️',
     paramKey: '',
   },
-  {
-    role: 'secretary',
-    title: 'Secretary',
-    subtitle: 'السكرتيرة',
-    icon: '📋',
-    paramKey: '',
-  },
 ]
 
 export default function PortalList({

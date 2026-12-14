@@ -539,6 +539,9 @@ const FIELD_DEFS: { key: string; label: string }[] = [
   { key: 'weight', label: 'Weight' },
   { key: 'dose', label: 'Dose' },
   { key: 'period', label: 'Period' },
+  { key: 'form', label: 'Form' },
+  { key: 'available', label: 'Available' },
+  { key: 'quantity', label: 'Quantity' },
   { key: 'notes', label: 'Notes' },
 ]
 
@@ -565,5 +568,8 @@ const ALL_SEARCHABLE_FIELDS: { key: string; label: string; type: 'metadata' | 'd
   { key: 'weight', label: 'Weight', type: 'data' },
   { key: 'dose', label: 'Dose', type: 'data' },
   { key: 'period', label: 'Period', type: 'data' },
+  { key: 'form', label: 'Form', type: 'data' },
+  { key: 'available', label: 'Available', type: 'data' },
+  { key: 'quantity', label: 'Quantity', type: 'data' },
   { key: 'notes', label: 'Notes', type: 'data' },
 ]

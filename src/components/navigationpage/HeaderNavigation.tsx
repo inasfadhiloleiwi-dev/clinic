@@ -1,3 +1,4 @@
+import type React from 'react'
 import type { ReactNode } from 'react'
 import styles from './HeaderNavigation.module.css'
 import { Bi } from '../../i18n/bi'
@@ -17,8 +18,9 @@ type PrimaryAction = {
 
 type PageHeaderNavigationProps = {
   filterSearch: ReactNode
-  onImportExcel: () => void
-  onExportExcel: () => void
+  onImportExcel?: () => void
+  onExportExcel?: () => void
+  extraActions?: React.ReactNode
   onExportFiltered?: () => void
   exportFilteredLabel?: string
   showReplaceAll?: boolean
@@ -32,6 +34,7 @@ export default function PageHeaderNavigation({
   onImportExcel,
   onExportExcel,
   onExportFiltered,
+  extraActions,
   exportFilteredLabel = '📋 Export Filtered Data',
   showReplaceAll = false,
   onReplaceAll,
@@ -42,23 +45,29 @@ export default function PageHeaderNavigation({
     <div className={styles.toolbar} dir="ltr">
       <div className={styles.filterSearchSlot}><Bi>{filterSearch}</Bi></div>
 
-      <button
-        type="button"
-        className={styles.excelBtn}
-        onClick={onImportExcel}
-        title={attr("Import from Excel")}
-      >
-        <Bi>📥 Import Excel</Bi>
-      </button>
+      {onImportExcel && (
+        <button
+          type="button"
+          className={styles.excelBtn}
+          onClick={onImportExcel}
+          title={attr("Import from Excel")}
+        >
+          <Bi>📥 Import Excel</Bi>
+        </button>
+      )}
 
-      <button
-        type="button"
-        className={styles.excelBtn}
-        onClick={onExportExcel}
-        title={attr("Export to Excel")}
-      >
-        <Bi>📤 Export Excel</Bi>
-      </button>
+      {onExportExcel && (
+        <button
+          type="button"
+          className={styles.excelBtn}
+          onClick={onExportExcel}
+          title={attr("Export to Excel")}
+        >
+          <Bi>📤 Export Excel</Bi>
+        </button>
+      )}
+
+      {extraActions}
 
       {onExportFiltered && (
         <button

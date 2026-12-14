@@ -124,7 +124,7 @@ export async function linkDriveWithAccessToken(
   storeToken(accessToken, expiresInSeconds)
   setDriveAccountEmail(trimmedEmail)
   try {
-    await ensureDriveDataFolder(accessToken)
+    await fetchDriveUser(accessToken)
   } catch (err) {
     clearStoredDriveToken()
     clearDriveAccount()
@@ -182,7 +182,7 @@ function requestDriveAccessToken(
               return
             }
             setDriveAccountEmail(fetchedEmail)
-            await ensureDriveDataFolder(response.access_token!)
+            // The data folder is created later, only for the doctor's account.
             resolve({ ...driveUser, accessToken: response.access_token! })
           } catch (err) {
             clearStoredDriveToken()
@@ -285,7 +285,19 @@ async function createDataFolder(token: string): Promise<string> {
   return created.id
 }
 
+let folderInFlight: Promise<string> | null = null
+
+/** Finds or creates the clinic data folder (parallel callers share one lookup). */
 export async function ensureDriveDataFolder(accessToken?: string): Promise<string> {
+  if (!folderInFlight) {
+    folderInFlight = ensureDriveDataFolderOnce(accessToken).finally(() => {
+      folderInFlight = null
+    })
+  }
+  return folderInFlight
+}
+
+async function ensureDriveDataFolderOnce(accessToken?: string): Promise<string> {
   const token = accessToken ?? getStoredDriveToken()
   if (!token) throw new Error('Google Drive is not connected')
   const cached = getDriveFolderId()
@@ -378,7 +390,13 @@ export async function downloadAllJsonFromDrive(): Promise<{
 
 /* ---------- Backups: a sub-folder of files that the app never changes ---------- */
 
-export type DriveFileInfo = { id: string; name: string; createdTime: string; size?: string }
+export type DriveFileInfo = {
+  id: string
+  name: string
+  createdTime: string
+  size?: string
+  appProperties?: Record<string, string>
+}
 
 function requireToken(): string {
   const token = getStoredDriveToken()
@@ -386,8 +404,19 @@ function requireToken(): string {
   return token
 }
 
+const subfolderInFlight = new Map<string, Promise<string>>()
+
 /** Finds or creates a folder with this name inside the clinic data folder. */
 export async function ensureDriveSubfolder(name: string): Promise<string> {
+  let p = subfolderInFlight.get(name)
+  if (!p) {
+    p = ensureDriveSubfolderOnce(name).finally(() => subfolderInFlight.delete(name))
+    subfolderInFlight.set(name, p)
+  }
+  return p
+}
+
+async function ensureDriveSubfolderOnce(name: string): Promise<string> {
   const token = requireToken()
   const parentId = await ensureDriveDataFolder(token)
   const q = encodeURIComponent(
@@ -410,22 +439,24 @@ export async function ensureDriveSubfolder(name: string): Promise<string> {
  * Creates a NEW json file (never replaces one) and marks it read-only in Drive,
  * so it cannot be edited by mistake.
  */
-export async function createLockedJsonFile(
+export async function createLockedFile(
   folderId: string,
   filename: string,
-  data: unknown,
+  content: Blob,
+  appProperties?: Record<string, string>,
 ): Promise<DriveFileInfo> {
   const token = requireToken()
   const form = new FormData()
   form.append(
     'metadata',
-    new Blob([JSON.stringify({ name: filename, mimeType: 'application/json', parents: [folderId] })], {
-      type: 'application/json',
-    }),
+    new Blob(
+      [JSON.stringify({ name: filename, mimeType: content.type, parents: [folderId], appProperties })],
+      { type: 'application/json' },
+    ),
   )
-  form.append('file', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+  form.append('file', content)
   const res = await fetch(
-    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime,size',
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime,size,appProperties',
     { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form },
   )
   if (!res.ok) throw new Error(`Failed to create ${filename}`)
@@ -444,6 +475,22 @@ export async function createLockedJsonFile(
   return info
 }
 
+/**
+ * Creates a NEW json file (never replaces one) and marks it read-only in Drive,
+ * so it cannot be edited by mistake.
+ */
+export async function createLockedJsonFile(
+  folderId: string,
+  filename: string,
+  data: unknown,
+): Promise<DriveFileInfo> {
+  return createLockedFile(
+    folderId,
+    filename,
+    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+  )
+}
+
 export async function listJsonFilesInFolder(folderId: string): Promise<DriveFileInfo[]> {
   const token = requireToken()
   const out: DriveFileInfo[] = []
@@ -452,7 +499,7 @@ export async function listJsonFilesInFolder(folderId: string): Promise<DriveFile
     const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`)
     const res = await driveRequest(
       `/files?q=${q}&orderBy=createdTime desc&pageSize=200&spaces=drive` +
-        `&fields=nextPageToken,files(id,name,createdTime,size)` +
+        `&fields=nextPageToken,files(id,name,createdTime,size,appProperties)` +
         (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''),
       token,
     )
@@ -461,14 +508,94 @@ export async function listJsonFilesInFolder(folderId: string): Promise<DriveFile
     out.push(...(json.files ?? []))
     pageToken = json.nextPageToken ?? ''
   } while (pageToken)
-  return out.filter((f) => f.name.endsWith('.json'))
+  return out.filter((f) => f.name.endsWith('.json') || f.name.endsWith('.json.gz'))
 }
 
-export async function readJsonFileById<T>(fileId: string): Promise<T> {
+export async function readJsonFileById<T>(fileId: string, gzipped = false): Promise<T> {
   const token = requireToken()
   const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
     headers: { Authorization: `Bearer ${token}` },
   })
   if (!res.ok) throw new Error('Failed to download backup')
-  return (await res.json()) as T
+  if (!gzipped) return (await res.json()) as T
+  const stream = (await res.blob()).stream().pipeThrough(new DecompressionStream('gzip'))
+  return JSON.parse(await new Response(stream).text()) as T
+}
+
+
+/* ---------- Team sharing (doctor shares chosen files with secretary / pharmacy) ---------- */
+
+export async function createJsonFileIn(folderId: string, filename: string, data: unknown): Promise<string> {
+  const token = requireToken()
+  const form = new FormData()
+  form.append(
+    'metadata',
+    new Blob([JSON.stringify({ name: filename, mimeType: 'application/json', parents: [folderId] })], {
+      type: 'application/json',
+    }),
+  )
+  form.append('file', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  })
+  if (!res.ok) throw new Error(`Failed to create ${filename}`)
+  return ((await res.json()) as { id: string }).id
+}
+
+export async function findFileIdInFolder(folderId: string, filename: string): Promise<string | null> {
+  return findFileInFolder(requireToken(), folderId, filename)
+}
+
+export async function writeJsonById(fileId: string, data: unknown): Promise<void> {
+  const token = requireToken()
+  const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(data, null, 2),
+  })
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+}
+
+export async function readJsonById<T>(fileId: string): Promise<T | null> {
+  const token = requireToken()
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+  const text = await res.text()
+  return text.trim() ? (JSON.parse(text) as T) : null
+}
+
+export type DrivePermission = { id: string; emailAddress?: string; role: string; type: string }
+
+export async function listFilePermissions(fileId: string): Promise<DrivePermission[]> {
+  const token = requireToken()
+  const res = await driveRequest(`/files/${fileId}/permissions?fields=permissions(id,emailAddress,role,type)`, token)
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+  return ((await res.json()) as { permissions?: DrivePermission[] }).permissions ?? []
+}
+
+export async function shareFileWithUser(
+  fileId: string,
+  email: string,
+  role: 'reader' | 'writer',
+  message?: string,
+): Promise<void> {
+  const token = requireToken()
+  const params = new URLSearchParams({ sendNotificationEmail: 'true' })
+  if (message) params.set('emailMessage', message)
+  const res = await driveRequest(`/files/${fileId}/permissions?${params}`, token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'user', role, emailAddress: email }),
+  })
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+}
+
+export async function removeFilePermission(fileId: string, permissionId: string): Promise<void> {
+  const token = requireToken()
+  const res = await driveRequest(`/files/${fileId}/permissions/${permissionId}`, token, { method: 'DELETE' })
+  if (!res.ok && res.status !== 404) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
 }

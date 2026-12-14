@@ -1,4 +1,12 @@
-import { readJsonFromDrive, writeJsonToDrive, getStoredDriveToken } from './googleDriveService'
+import {
+  readJsonFromDrive,
+  writeJsonToDrive,
+  getStoredDriveToken,
+  readJsonById,
+  writeJsonById,
+} from './googleDriveService'
+import { getAuthSession, getCurrentUser } from '../lib/auth'
+import { getCachedDoctorTeam, getMemberLink } from './teamService'
 import { isDriveAccountLinked } from './syncPreferences'
 import { DATA_FOLDER_NAME, PATIENTS_FILE, TREATMENTS_FILE } from './storageConstants'
 
@@ -59,9 +67,34 @@ async function readJsonArrayFromDrive<T>(filename: string): Promise<T[]> {
   return data
 }
 
+/**
+ * Which Drive file holds a list for the signed-in role:
+ * - secretary: patients -> the doctor's shared team_front.json
+ * - pharmacy: treatments -> the doctor's shared team_drugs.json
+ * - doctor: treatments -> team_drugs.json once the team is set up (a private copy is
+ *   kept in sync too); patients -> her private medical_patients.json
+ */
+function sharedFileFor(filename: string): string | null | 'denied' {
+  const role = getAuthSession()?.role ?? 'doctor'
+  if (role === 'doctor') {
+    if (filename === TREATMENTS_FILE) return getCachedDoctorTeam()?.drugs ?? null
+    return null
+  }
+  const link = getMemberLink(getCurrentUser()?.email)
+  if (role === 'secretary' && filename === PATIENTS_FILE) return link?.front ?? 'denied'
+  if (role === 'pharmacy' && filename === TREATMENTS_FILE) return link?.drugs ?? 'denied'
+  return 'denied'
+}
+
 export async function readJsonArray<T>(filename: string): Promise<T[]> {
   if (!isDriveAccountLinked() || !getStoredDriveToken()) {
     throw new StorageNotConfiguredError()
+  }
+  const shared = sharedFileFor(filename)
+  if (shared === 'denied') return []
+  if (shared) {
+    const data = await readJsonById<T[]>(shared)
+    return Array.isArray(data) ? data : []
   }
   return readJsonArrayFromDrive<T>(filename)
 }
@@ -69,6 +102,12 @@ export async function readJsonArray<T>(filename: string): Promise<T[]> {
 export async function writeJsonArray<T>(filename: string, items: T[]): Promise<void> {
   if (!isDriveAccountLinked() || !getStoredDriveToken()) {
     throw new StorageNotConfiguredError()
+  }
+  const shared = sharedFileFor(filename)
+  if (shared === 'denied') throw new Error('This role cannot change this list')
+  if (shared) {
+    await writeJsonById(shared, items)
+    return
   }
   await writeJsonToDrive(filename, items)
 }

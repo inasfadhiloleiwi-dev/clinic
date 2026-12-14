@@ -10,6 +10,9 @@ import { getStoredDriveToken } from './services/googleDriveService'
 import { getDriveAccountEmail, isDriveAccountLinked } from './services/syncPreferences'
 import { addRecord, updateRecord, getRecord } from './lib/patients'
 import { addTreatment, updateTreatment, getTreatment } from './lib/treatments'
+import { allowedPages, currentRole } from './lib/roles'
+
+const landingPage = (): PageKey => (currentRole() === 'pharmacy' ? 'treatmentsMain' : 'home')
 
 const Login = lazy(() => import('./pages/Login/Login'))
 const Home = lazy(() => import('./pages/Home/Home'))
@@ -126,7 +129,7 @@ export default function App() {
     loadInitialValues()
   }, [editingId])
 
-  const handleLoginSuccess = useCallback(() => setPage('home'), [])
+  const handleLoginSuccess = useCallback(() => setPage(landingPage()), [])
 
   useEffect(() => {
     const unsubscribe = subscribeToAuth((user) => {
@@ -140,7 +143,7 @@ export default function App() {
         linked?.toLowerCase() === email.trim().toLowerCase()
 
       if (driveReady) {
-        setPage((current) => (current === null || current === 'login' ? 'home' : current))
+        setPage((current) => (current === null || current === 'login' ? landingPage() : current))
       } else {
         setPage('login')
       }
@@ -158,6 +161,12 @@ export default function App() {
         <Login onSuccess={handleLoginSuccess} />
       </Suspense>
     )
+  }
+
+  // A role never sees a page it is not allowed to open.
+  if (!allowedPages().includes(page)) {
+    setPage(landingPage())
+    return <Spinner fullScreen message="Loading…" />
   }
 
   if (needsSetup || needsPermission || linkingDrive) {

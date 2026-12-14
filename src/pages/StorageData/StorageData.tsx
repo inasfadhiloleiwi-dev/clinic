@@ -9,6 +9,7 @@ import {
   updateRecord,
   type SavedRecord,
   type PatientCategory,
+  setVisitStatus,
 } from '../../lib/patients'
 import InputData from '../InputData/InputData'
 import FullModal from '../../components/FullModal/FullModal'
@@ -20,6 +21,9 @@ import tableStyles from '../../components/table/Table.module.css'
 import { saveAs } from 'file-saver'
 import { loadXlsx } from '../../lib/xlsxLoader'
 import Spinner from '../../components/Spinner/Spinner'
+import WaitingList from './WaitingList'
+import { currentRole } from '../../lib/roles'
+import { exportResearchExcel } from '../../lib/researchExport'
 
 type StorageDataProps = {
   onSaveInput?: (
@@ -173,6 +177,42 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
       setNotification({ type: 'success', message: 'Edit mode activated' })
     }
     setConfirmEditId(null)
+  }
+
+  const isDoctorRole = currentRole() === 'doctor'
+
+  const openRecord = (id: string) => {
+    const record = records.find((r) => r.id === id)
+    if (record && record.category && record.category !== 'treatments') {
+      setModalEditingId(record.id)
+      setModalEditValues(record.values)
+      setModalEditCategory(record.category as 'Child' | 'Woman' | 'Geriatric')
+      setShowInputModal(true)
+    }
+  }
+
+  const handleVisitStatus = async (id: string, status: 'waiting' | 'seen') => {
+    try {
+      await setVisitStatus(id, status)
+      await refresh()
+    } catch (e) {
+      console.error(e)
+      setNotification({ type: 'error', message: 'Failed to update the waiting list' })
+    }
+  }
+
+  const handleResearchExport = async () => {
+    try {
+      const n = await exportResearchExcel()
+      setNotification(
+        n > 0
+          ? { type: 'success', message: `Research file exported (${n} patients, no names)` }
+          : { type: 'warning', message: 'No data to export' },
+      )
+    } catch (e) {
+      console.error(e)
+      setNotification({ type: 'error', message: 'Research export failed' })
+    }
   }
 
   const handleSelectRow = (id: string) => {
@@ -573,21 +613,46 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
             }}
           />
         }
-        onImportExcel={handleImportExcel}
-        onExportExcel={handleExportExcel}
-        onExportFiltered={handleExportFilteredExcel}
+        onImportExcel={isDoctorRole ? handleImportExcel : undefined}
+        onExportExcel={isDoctorRole ? handleExportExcel : undefined}
+        onExportFiltered={isDoctorRole ? handleExportFilteredExcel : undefined}
+        extraActions={
+          isDoctorRole ? (
+            <button
+              type="button"
+              onClick={() => void handleResearchExport()}
+              title="Export all detailed data without names, for research · تصدير بحثي بدون أسماء"
+              style={{
+                padding: '0.45rem 0.8rem', borderRadius: 10, border: '1px solid #6d28d9',
+                background: '#fff', color: '#6d28d9', fontWeight: 700, cursor: 'pointer',
+              }}
+            >
+              🔬 Research export · تصدير بحثي
+            </button>
+          ) : undefined
+        }
         showReplaceAll={importData.length > 0}
         onReplaceAll={() => confirmImport(true)}
-        selectionActions={{
-          selectedCount: selectedRows.length,
-          onClearSelection: () => setSelectedRows([]),
-          onDeleteSelected: handleBulkDelete,
-        }}
+        selectionActions={
+          isDoctorRole
+            ? {
+                selectedCount: selectedRows.length,
+                onClearSelection: () => setSelectedRows([]),
+                onDeleteSelected: handleBulkDelete,
+              }
+            : undefined
+        }
         primaryAction={{
           label: 'Input Patient',
           onClick: handleOpenInputModal,
           title: 'Input new patient',
         }}
+      />
+      <WaitingList
+        records={records}
+        role={isDoctorRole ? 'doctor' : 'secretary'}
+        onOpen={openRecord}
+        onSetStatus={(id, status) => void handleVisitStatus(id, status)}
       />
       <Table
         data={filtered}
@@ -599,7 +664,7 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
           allSelected: selectedRows.length === filtered.length && filtered.length > 0,
         }}
         onEdit={(id) => setConfirmEditId(id)}
-        onDelete={handleDelete}
+        onDelete={isDoctorRole ? handleDelete : undefined}
       />
 
       <Confirmation

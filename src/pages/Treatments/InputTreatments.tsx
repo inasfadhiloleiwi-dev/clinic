@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react'
+import { Fragment, useMemo, useState, useEffect } from 'react'
 import styles from './InputTreatments.module.css'
 import Confirmation from '../../components/ModalConfirmation/ModalConfirmation'
 import ModalNotification from '../../components/modalNotification/ModalNotification'
@@ -9,14 +9,18 @@ type FieldKind =
   | 'text'
   | 'number'
   | 'textarea'
+  | 'select'
 
-type Field = { key: string; label: string; kind?: FieldKind }
+type Field = { key: string; label: string; kind?: FieldKind; options?: string[] }
 
 const FIELDS: Field[] = [
   { key: 'dragName', label: 'Drag Name', kind: 'text' },
   { key: 'weight', label: 'Weight', kind: 'number' },
   { key: 'dose', label: 'Dose', kind: 'text' },
   { key: 'period', label: 'Period', kind: 'text' },
+  { key: 'form', label: 'Form', kind: 'select', options: ['', 'Tablet', 'Capsule', 'Syrup', 'Injection', 'Drops', 'Cream / Ointment', 'Suppository', 'Inhaler', 'Sachet', 'Other'] },
+  { key: 'available', label: 'Available', kind: 'select', options: ['Yes', 'No'] },
+  { key: 'quantity', label: 'Quantity', kind: 'text' },
   { key: 'notes', label: 'Notes', kind: 'textarea' },
 ]
 
@@ -29,7 +33,10 @@ type InputTreatmentsPageProps = {
 }
 
 export default function InputTreatmentsPage({ editingId, initialValues, onSave }: InputTreatmentsPageProps) {
-  const blankState = useMemo<FormState>(() => Object.fromEntries(FIELDS.map(f => [f.key, ''])), [])
+  const blankState = useMemo<FormState>(
+    () => Object.fromEntries(FIELDS.map((f) => [f.key, f.key === 'available' ? 'Yes' : ''])),
+    [],
+  )
   const [values, setValues] = useState<FormState>(initialValues ?? blankState)
   const [baselineSnapshot, setBaselineSnapshot] = useState<string | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -99,7 +106,7 @@ export default function InputTreatmentsPage({ editingId, initialValues, onSave }
     <div className={styles.wrapper} dir="ltr">
       <div className={styles.grid}>
         {FIELDS.map((field) => (
-          <>
+          <Fragment key={field.key}>
             <div key={field.key + '-label'} className={styles.cellLabel}>
               <Bi>{field.label}</Bi>
             </div>
@@ -112,6 +119,19 @@ export default function InputTreatmentsPage({ editingId, initialValues, onSave }
                   data-field={field.key}
                   lang="auto"
                 />
+              ) : field.kind === 'select' ? (
+                <select
+                  className={styles.input}
+                  value={values[field.key] ?? ''}
+                  onChange={(e) => handleChange(field.key, e.target.value)}
+                >
+                  {field.key !== 'available' && field.options?.[0] !== '' && <option value=""></option>}
+                  {(field.options ?? []).map((o) => (
+                    <option key={o} value={o}>
+                      {o === 'Yes' ? 'Yes · متوفر' : o === 'No' ? 'No · غير متوفر' : o}
+                    </option>
+                  ))}
+                </select>
               ) : field.kind === 'number' ? (
                 <input
                   className={styles.input}
@@ -129,7 +149,7 @@ export default function InputTreatmentsPage({ editingId, initialValues, onSave }
                 />
               )}
             </div>
-          </>
+          </Fragment>
         ))}
       </div>
 

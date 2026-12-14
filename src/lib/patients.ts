@@ -6,6 +6,7 @@ import {
 } from '../services/fileStorage'
 import { notifySyncUi } from '../services/syncUiBridge'
 import { recordRemovedIds } from './deletions'
+import { getAuthSession } from './auth'
 
 export type FormState = Record<string, string>
 
@@ -17,6 +18,10 @@ export type SavedRecord = {
   updatedAt: number
   values: FormState
   category?: PatientCategory
+  /** Waiting list: set by the secretary when the patient arrives, cleared by the doctor. */
+  visit?: { status: 'waiting' | 'seen'; at: number }
+  /** Doctor's copy only: updatedAt of the front-desk version last exchanged with the secretary. */
+  frontAt?: number
 }
 
 export async function loadRecords(): Promise<SavedRecord[]> {
@@ -54,6 +59,8 @@ export async function addRecord(
     updatedAt: now,
     values,
     category,
+    // A patient registered by the secretary goes straight to the doctor's waiting list.
+    ...(getAuthSession()?.role === 'secretary' ? { visit: { status: 'waiting' as const, at: now } } : {}),
   }
   records.unshift(record)
   await saveRecords(records)
@@ -82,4 +89,14 @@ export async function deleteRecord(id: string): Promise<void> {
 export async function getRecord(id: string): Promise<SavedRecord | null> {
   const records = await loadRecords()
   return records.find((r) => r.id === id) ?? null
+}
+
+/** Puts a patient on (or takes them off) the doctor's waiting list. */
+export async function setVisitStatus(id: string, status: 'waiting' | 'seen'): Promise<void> {
+  const records = await loadRecords()
+  const idx = records.findIndex((r) => r.id === id)
+  if (idx === -1) return
+  const now = Date.now()
+  records[idx] = { ...records[idx], visit: { status, at: now }, updatedAt: now }
+  await saveRecords(records)
 }

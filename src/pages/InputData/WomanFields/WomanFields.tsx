@@ -20,6 +20,7 @@ import WifeMedicalTestsClinicalHistory from './14_WifeMedicalTestsClinicalHistor
 import LaboratoryTests from './15_LaboratoryTests'
 import DiagnosesNotes from './16_DiagnosesNotes'
 import PatientTreatments from './17_PatientTreatments'
+import { canSeeSection, isDoctor } from '../../../lib/roles'
 import { Bi } from '../../../i18n/bi'
 
 type Treatment = {
@@ -108,120 +109,120 @@ export default function WomanFields({ values, onFieldChange, onCloseAll, treatme
       <h3 className={styles.sectionTitle}><Bi>👩 Woman Information</Bi></h3>
       
       {/* Render all section components */}
-      <BasicInformation 
+      {canSeeSection('Woman', 'BasicInformation') && (<BasicInformation 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <PhysicalMeasurements 
+      {canSeeSection('Woman', 'PhysicalMeasurements') && (<PhysicalMeasurements 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <MaritalStatus 
+      {canSeeSection('Woman', 'MaritalStatus') && (<MaritalStatus 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <ReproductiveHistory 
+      {canSeeSection('Woman', 'ReproductiveHistory') && (<ReproductiveHistory 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <InfertilityDetails 
+      {canSeeSection('Woman', 'InfertilityDetails') && (<InfertilityDetails 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <ChronicDiseases 
+      {canSeeSection('Woman', 'ChronicDiseases') && (<ChronicDiseases 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <ChronicDrugUse 
+      {canSeeSection('Woman', 'ChronicDrugUse') && (<ChronicDrugUse 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <GeneralLifestyleHabits 
+      {canSeeSection('Woman', 'GeneralLifestyleHabits') && (<GeneralLifestyleHabits 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <DietaryHabits 
+      {canSeeSection('Woman', 'DietaryHabits') && (<DietaryHabits 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <SexualReproductiveHealth 
+      {canSeeSection('Woman', 'SexualReproductiveHealth') && (<SexualReproductiveHealth 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <PersonalHygieneGrooming 
+      {canSeeSection('Woman', 'PersonalHygieneGrooming') && (<PersonalHygieneGrooming 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <ClinicalHistorySymptoms 
+      {canSeeSection('Woman', 'ClinicalHistorySymptoms') && (<ClinicalHistorySymptoms 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <ClinicalExaminationInvestigations 
+      {canSeeSection('Woman', 'ClinicalExaminationInvestigations') && (<ClinicalExaminationInvestigations 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <WifeMedicalTestsClinicalHistory 
+      {canSeeSection('Woman', 'WifeMedicalTestsClinicalHistory') && (<WifeMedicalTestsClinicalHistory 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <LaboratoryTests 
+      {canSeeSection('Woman', 'LaboratoryTests') && (<LaboratoryTests 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
-      <DiagnosesNotes 
+      {canSeeSection('Woman', 'DiagnosesNotes') && (<DiagnosesNotes 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection} 
-      />
+      />)}
       
       {/* Marital Status Question Section */}
-      <div className={styles.fieldSection}>
+      {isDoctor() && (<div className={styles.fieldSection}>
         <div className={styles.sectionTitle} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 1.5rem', fontSize: '1.25rem' }}>
           <span><Bi>Is the woman married?</Bi></span>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -261,21 +262,21 @@ export default function WomanFields({ values, onFieldChange, onCloseAll, treatme
             </button>
           </div>
         </div>
-      </div>
+      </div>)}
 
       {/* Husband Fields - Show only when woman is married */}
-      {values['isMarried'] === 'Yes' && (
+      {isDoctor() && values['isMarried'] === 'Yes' && (
         <HusbandFields values={values} onFieldChange={onFieldChange} />
       )}
 
-      <PatientTreatments 
+      {canSeeSection('Woman', 'PatientTreatments') && (<PatientTreatments 
         values={values} 
         onFieldChange={onFieldChange} 
         expandedSections={expandedSections} 
         toggleSection={toggleSection}
         treatments={externalTreatments}
         onTreatmentsChange={onTreatmentsChange}
-      />
+      />)}
     </div>
   )
 }

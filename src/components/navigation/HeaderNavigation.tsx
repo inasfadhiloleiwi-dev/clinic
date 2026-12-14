@@ -69,12 +69,12 @@ export default function HeaderNavigation({
                 display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15,
                 padding: '0.3rem 0.8rem', borderRadius: 999, fontWeight: 700, fontSize: '0.85rem',
                 color: '#fff', whiteSpace: 'nowrap',
-                background: profile.role === 'doctor' ? '#0f766e' : '#b45309',
+                background: profile.role === 'doctor' ? '#0f766e' : profile.role === 'pharmacy' ? '#1d4ed8' : '#b45309',
                 border: '2px solid rgba(255,255,255,0.6)',
               }}
             >
-              <span>{profile.role === 'doctor' ? '🩺 Doctor' : '🗂️ Secretary'}</span>
-              <span style={{ fontSize: '0.8em' }}>{profile.role === 'doctor' ? 'الطبيبة' : 'السكرتيرة'}</span>
+              <span>{profile.role === 'doctor' ? '🩺 Doctor' : profile.role === 'pharmacy' ? '💊 Pharmacy' : '🗂️ Secretary'}</span>
+              <span style={{ fontSize: '0.8em' }}>{profile.role === 'doctor' ? 'الطبيبة' : profile.role === 'pharmacy' ? 'الصيدلية' : 'السكرتيرة'}</span>
             </span>
           )}
           <button

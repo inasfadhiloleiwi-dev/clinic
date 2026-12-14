@@ -11,6 +11,7 @@ import SmartDeviceUsage from './8_SmartDeviceUsage'
 import MedicalTests from './9_MedicalTests'
 import DiagnosesAndNotes from './10_DiagnosesAndNotes'
 import PatientTreatments from './11_PatientTreatments'
+import { canSeeSection } from '../../../lib/roles'
 import { Bi } from '../../../i18n/bi'
 
 type Treatment = {
@@ -100,94 +101,94 @@ export default function ChildFields({ values, onFieldChange, onCloseAll, treatme
       <h3 className={styles.sectionTitle}><Bi>👶 Child Information</Bi></h3>
       
       {/* General Information Section */}
-      <GeneralInformation
+      {canSeeSection('Child', 'GeneralInformation') && (<GeneralInformation
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.generalInfo}
         onToggle={() => toggleSection('generalInfo')}
-      />
+      />)}
 
       {/* Feeding and Nutrition Section */}
-      <FeedingAndNutrition
+      {canSeeSection('Child', 'FeedingAndNutrition') && (<FeedingAndNutrition
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.feedingAndNutrition}
         onToggle={() => toggleSection('feedingAndNutrition')}
-      />
+      />)}
 
       {/* Sleep and Daily Routine Section */}
-      <SleepAndDailyRoutine
+      {canSeeSection('Child', 'SleepAndDailyRoutine') && (<SleepAndDailyRoutine
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.sleepAndDailyRoutine}
         onToggle={() => toggleSection('sleepAndDailyRoutine')}
-      />
+      />)}
 
       {/* Social and Behavioral Development Section */}
-      <SocialAndBehavioralDevelopment
+      {canSeeSection('Child', 'SocialAndBehavioralDevelopment') && (<SocialAndBehavioralDevelopment
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.socialAndBehavioral}
         onToggle={() => toggleSection('socialAndBehavioral')}
-      />
+      />)}
 
       {/* Academic Information Section */}
-      <AcademicInformation
+      {canSeeSection('Child', 'AcademicInformation') && (<AcademicInformation
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.academicInfo}
         onToggle={() => toggleSection('academicInfo')}
-      />
+      />)}
 
       {/* Health and Hygiene Section */}
-      <HealthAndHygiene
+      {canSeeSection('Child', 'HealthAndHygiene') && (<HealthAndHygiene
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.healthAndHygiene}
         onToggle={() => toggleSection('healthAndHygiene')}
-      />
+      />)}
 
       {/* Pregnancy and Birth History Section */}
-      <PregnancyAndBirthHistory
+      {canSeeSection('Child', 'PregnancyAndBirthHistory') && (<PregnancyAndBirthHistory
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.pregnancyAndBirthHistory}
         onToggle={() => toggleSection('pregnancyAndBirthHistory')}
-      />
+      />)}
 
       {/* Smart Device Usage Section */}
-      <SmartDeviceUsage
+      {canSeeSection('Child', 'SmartDeviceUsage') && (<SmartDeviceUsage
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.smartDeviceUsage}
         onToggle={() => toggleSection('smartDeviceUsage')}
-      />
+      />)}
 
       {/* Medical Tests Section */}
-      <MedicalTests
+      {canSeeSection('Child', 'MedicalTests') && (<MedicalTests
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.medicalTests}
         onToggle={() => toggleSection('medicalTests')}
-      />
+      />)}
 
       {/* Diagnoses and Notes Section */}
-      <DiagnosesAndNotes
+      {canSeeSection('Child', 'DiagnosesAndNotes') && (<DiagnosesAndNotes
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.diagnosesAndNotes}
         onToggle={() => toggleSection('diagnosesAndNotes')}
-      />
+      />)}
 
       {/* Patient Treatments Section */}
-      <PatientTreatments
+      {canSeeSection('Child', 'PatientTreatments') && (<PatientTreatments
         values={values}
         onFieldChange={onFieldChange}
         isExpanded={expandedSections.patientTreatments}
         onToggle={() => toggleSection('patientTreatments')}
         treatments={treatments}
         onTreatmentsChange={handleTreatmentsChange}
-      />
+      />)}
     </div>
   )
 }

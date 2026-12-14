@@ -159,7 +159,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         try {
           await syncWithDrive()
           markSyncSuccess()
-          void ensureDailyBackup().catch((e) => console.warn('Daily backup skipped:', e))
+          if ((getAuthSession()?.role ?? 'doctor') === 'doctor') {
+            void ensureDailyBackup().catch((e) => console.warn('Daily backup skipped:', e))
+          }
           return true
         } catch (e) {
           console.error('Sync failed:', e)
@@ -186,7 +188,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [runSync])
 
   // Bring in changes made on other devices: when the app comes back to the
-  // screen, when the connection returns, and every minute while it is open.
+  // screen, when the connection returns, and every 20 seconds while it is open.
   useEffect(() => {
     const canDrive = () =>
       Boolean(getAuthSession()) &&
@@ -196,7 +198,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     const tick = () => {
       if (document.visibilityState === 'visible' && navigator.onLine && canDrive()) void runSync()
     }
-    const timer = window.setInterval(tick, 60_000)
+    const timer = window.setInterval(tick, 20_000)
     document.addEventListener('visibilitychange', tick)
     window.addEventListener('online', tick)
     return () => {
