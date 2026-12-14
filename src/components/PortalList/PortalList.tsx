@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Spinner from '../Spinner/Spinner'
 import styles from './PortalList.module.css'
 import type { UserRole } from '../../lib/auth'
@@ -17,33 +17,16 @@ type PortalListProps = {
   onBack: () => void
 }
 
-const PORTALS: {
-  role: UserRole
-  title: string
-  subtitle: string
-  icon: string
-  paramKey: string
-}[] = [
-  {
-    role: 'doctor',
-    title: 'Doctor',
-    subtitle: 'الدكتورة',
-    icon: '👩‍⚕️',
-    paramKey: '',
-  },
-]
-
 export default function PortalList({
   user,
   loading = false,
   onPortalSubmit,
   onBack,
 }: PortalListProps) {
-  const [listOpen, setListOpen] = useState(false)
-  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null)
+  // Only the doctor signs in with a code here (members link with their own Gmail).
+  const selectedRole: UserRole = 'doctor'
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const selectRef = useRef<HTMLDivElement>(null)
 
   const initials = user.displayName
     .split(/\s+/)
@@ -52,42 +35,15 @@ export default function PortalList({
     .slice(0, 2)
     .toUpperCase()
 
-  const selectedPortal = PORTALS.find((p) => p.role === selectedRole)
-
-  const handleSelectRole = (role: UserRole) => {
-    setSelectedRole(role)
-    setPassword('')
-    setShowPassword(false)
-    setListOpen(false)
-  }
-
   const handleSubmit = () => {
-    if (!selectedRole) return
     void onPortalSubmit(selectedRole, password)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && selectedRole && password.trim()) {
+    if (e.key === 'Enter' && password.trim()) {
       handleSubmit()
     }
   }
-
-  const toggleList = () => {
-    setListOpen((open) => !open)
-  }
-
-  useEffect(() => {
-    if (!listOpen) return
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (selectRef.current && !selectRef.current.contains(event.target as Node)) {
-        setListOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [listOpen])
 
   return (
     <div className={styles.portal}>
@@ -109,60 +65,13 @@ export default function PortalList({
       </header>
 
       <div className={styles.listWindow}>
-        <div ref={selectRef} className={styles.selectWrap}>
-          <button
-            type="button"
-            className={`${styles.listBar} ${listOpen ? styles.listBarOpen : ''}`}
-            onClick={toggleList}
-            aria-expanded={listOpen}
-            aria-haspopup="listbox"
-          >
-            <span className={styles.listBarLabel}><Bi>Role</Bi></span>
-            <span className={styles.listBarValue}>
-              <Bi>{selectedPortal
-                ? `${selectedPortal.title} — ${selectedPortal.subtitle}`
-                : 'Select your role…'}</Bi>
-            </span>
-            <span className={styles.listBarChevron} aria-hidden>
-              <Bi>{listOpen ? '▲' : '▼'}</Bi>
-            </span>
-          </button>
-
-          {listOpen && (
-            <ul className={styles.dropdown} role="listbox" aria-label="Select portal">
-              {PORTALS.map((portal) => {
-                const isSelected = selectedRole === portal.role
-                return (
-                  <li key={portal.role} className={styles.listItem}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      className={`${styles.listRow} ${isSelected ? styles.listRowActive : ''}`}
-                      onClick={() => handleSelectRole(portal.role)}
-                    >
-                      <span className={styles.portalIcon} aria-hidden>
-                        {portal.icon}
-                      </span>
-                      <span className={styles.portalLabels}>
-                        <span className={styles.portalName}><Bi>{portal.title}</Bi></span>
-                        <span className={styles.portalNameAr}><Bi>{portal.subtitle}</Bi></span>
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
-
-        {selectedRole && (
+        {(
           <div className={styles.passwordBar}>
             <div className={styles.passwordWrap}>
               <input
                 type={showPassword ? 'text' : 'password'}
                 className={styles.passwordInput}
-                placeholder="Enter password"
+                placeholder="Doctor code · رمز الطبيبة"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -215,7 +124,7 @@ export default function PortalList({
         type="button"
         className={styles.enterButton}
         onClick={handleSubmit}
-        disabled={loading || !selectedRole || !password.trim()}
+        disabled={loading || !password.trim()}
       >
         {loading ? (
           <>
@@ -223,7 +132,7 @@ export default function PortalList({
             Checking…
           </>
         ) : (
-          'Enter password'
+          'Enter · دخول'
         )}
       </button>
 

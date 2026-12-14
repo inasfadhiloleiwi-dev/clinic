@@ -122,7 +122,6 @@ export default function Login({ onSuccess }: LoginProps) {
     return () => {
       cancelled = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleUser])
 
   // A team member who already linked this device goes straight in.
@@ -346,9 +345,6 @@ export default function Login({ onSuccess }: LoginProps) {
                 onPortalSubmit={handlePortalSubmit}
                 onBack={handleBackToStep1}
               />
-              <button type="button" className={styles.backLink} onClick={() => setWho(null)}>
-                ← Change role · تغيير الصفة
-              </button>
             </>
           )}
         </div>
