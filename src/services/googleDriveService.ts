@@ -374,3 +374,101 @@ export async function downloadAllJsonFromDrive(): Promise<{
     treatments: Array.isArray(treatments) ? treatments : [],
   }
 }
+
+
+/* ---------- Backups: a sub-folder of files that the app never changes ---------- */
+
+export type DriveFileInfo = { id: string; name: string; createdTime: string; size?: string }
+
+function requireToken(): string {
+  const token = getStoredDriveToken()
+  if (!token) throw new Error('Google Drive is not connected')
+  return token
+}
+
+/** Finds or creates a folder with this name inside the clinic data folder. */
+export async function ensureDriveSubfolder(name: string): Promise<string> {
+  const token = requireToken()
+  const parentId = await ensureDriveDataFolder(token)
+  const q = encodeURIComponent(
+    `'${parentId}' in parents and mimeType='application/vnd.google-apps.folder' and name='${name}' and trashed=false`,
+  )
+  const found = await driveRequest(`/files?q=${q}&fields=files(id)&pageSize=1&spaces=drive`, token)
+  if (!found.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(found)))
+  const existing = ((await found.json()) as { files?: { id: string }[] }).files?.[0]?.id
+  if (existing) return existing
+  const res = await driveRequest('/files', token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] }),
+  })
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+  return ((await res.json()) as { id: string }).id
+}
+
+/**
+ * Creates a NEW json file (never replaces one) and marks it read-only in Drive,
+ * so it cannot be edited by mistake.
+ */
+export async function createLockedJsonFile(
+  folderId: string,
+  filename: string,
+  data: unknown,
+): Promise<DriveFileInfo> {
+  const token = requireToken()
+  const form = new FormData()
+  form.append(
+    'metadata',
+    new Blob([JSON.stringify({ name: filename, mimeType: 'application/json', parents: [folderId] })], {
+      type: 'application/json',
+    }),
+  )
+  form.append('file', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+  const res = await fetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime,size',
+    { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form },
+  )
+  if (!res.ok) throw new Error(`Failed to create ${filename}`)
+  const info = (await res.json()) as DriveFileInfo
+  try {
+    await driveRequest(`/files/${info.id}`, token, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contentRestrictions: [{ readOnly: true, reason: 'Clinic backup: kept unchanged' }],
+      }),
+    })
+  } catch (e) {
+    console.warn('Could not lock backup file:', e)
+  }
+  return info
+}
+
+export async function listJsonFilesInFolder(folderId: string): Promise<DriveFileInfo[]> {
+  const token = requireToken()
+  const out: DriveFileInfo[] = []
+  let pageToken = ''
+  do {
+    const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`)
+    const res = await driveRequest(
+      `/files?q=${q}&orderBy=createdTime desc&pageSize=200&spaces=drive` +
+        `&fields=nextPageToken,files(id,name,createdTime,size)` +
+        (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''),
+      token,
+    )
+    if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+    const json = (await res.json()) as { files?: DriveFileInfo[]; nextPageToken?: string }
+    out.push(...(json.files ?? []))
+    pageToken = json.nextPageToken ?? ''
+  } while (pageToken)
+  return out.filter((f) => f.name.endsWith('.json'))
+}
+
+export async function readJsonFileById<T>(fileId: string): Promise<T> {
+  const token = requireToken()
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error('Failed to download backup')
+  return (await res.json()) as T
+}

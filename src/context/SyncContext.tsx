@@ -9,9 +9,8 @@ import {
   type ReactNode,
 } from 'react'
 import { getAuthSession, subscribeToAuth } from '../lib/auth'
-import {
-  syncWithDrive,
-} from '../services/dataSyncCoordinator'
+import { syncWithDrive } from '../services/dataSyncCoordinator'
+import { ensureDailyBackup } from '../services/backupService'
 import {
   getStoredDriveToken,
 } from '../services/googleDriveService'
@@ -160,6 +159,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         try {
           await syncWithDrive()
           markSyncSuccess()
+          void ensureDailyBackup().catch((e) => console.warn('Daily backup skipped:', e))
           return true
         } catch (e) {
           console.error('Sync failed:', e)
