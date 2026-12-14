@@ -156,7 +156,7 @@ export default function Prescription() {
                                  body {
                    margin: 0;
                    padding: 0;
-                   font-family: Arial, sans-serif;
+                   font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Tahoma, serif;
                    background: white;
                    direction: rtl;
                  }

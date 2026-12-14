@@ -12,7 +12,7 @@
 
 /* Arabic text support */
 input, textarea {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Arial Unicode MS';
+  font-family: var(--clinic-font);
   text-align: left;
   direction: ltr;
 }
@@ -40,7 +40,7 @@ input, textarea, [contenteditable="true"] {
 
 :root {
   /* Typography */
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--clinic-font);
   line-height: 1.5;
   font-weight: bold;
 
@@ -229,7 +229,7 @@ button[class='']:focus-visible {
 }
 .bi-ar {
   display: block;
-  font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', Arial, sans-serif;
+  font-family: var(--clinic-font);
   font-size: 0.86em;
   font-weight: 500;
   opacity: 0.85;
