@@ -83,6 +83,9 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const fmtDate = (ms: number) => new Date(ms).toLocaleDateString()
+  const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString()
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return records
@@ -115,8 +118,6 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
     })
   }, [records, query, searchFields])
 
-  const fmtDate = (ms: number) => new Date(ms).toLocaleDateString()
-  const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString()
 
   const searchSuggestions = useMemo(() => {
     const values: string[] = []
