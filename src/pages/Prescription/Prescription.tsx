@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import styles from './Prescription.module.css'
 import { loadRecords } from '../../lib/patients'
+import { DATA_PULLED_EVENT } from '../../services/dataSyncCoordinator'
 import type { SavedRecord } from '../../lib/patients'
 import { Bi } from '../../i18n/bi'
 
@@ -52,6 +53,8 @@ export default function Prescription() {
     }
     
     loadRecordsData()
+    window.addEventListener(DATA_PULLED_EVENT, loadRecordsData)
+    window.addEventListener('focus', loadRecordsData)
     
     // Set current date as default (Gregorian calendar)
     const formattedToday = getTodayYYYYMMDD();
@@ -59,6 +62,10 @@ export default function Prescription() {
       ...prev,
       date: formattedToday
     }))
+    return () => {
+      window.removeEventListener(DATA_PULLED_EVENT, loadRecordsData)
+      window.removeEventListener('focus', loadRecordsData)
+    }
   }, [])
 
   // Filter records by name and update suggestions
@@ -85,8 +92,17 @@ export default function Prescription() {
   const hasRecords = records.length > 0
 
   // Auto-populate fields when name is selected
-  const handleNameSelect = (selectedName: string) => {
-    const matchingRecord = records.find(record => 
+  const handleNameSelect = async (selectedName: string) => {
+    setShowSuggestions(false)
+    // Read the latest saved file, so treatments just added to the patient appear at once.
+    let latest = records
+    try {
+      latest = await loadRecords()
+      setRecords(latest)
+    } catch (error) {
+      console.error('Error reloading records:', error)
+    }
+    const matchingRecord = latest.find(record => 
       record.values.name === selectedName
     )
 
@@ -451,7 +467,7 @@ export default function Prescription() {
       case 'Enter':
         e.preventDefault()
         if (selectedSuggestionIndex >= 0 && nameSuggestions[selectedSuggestionIndex]) {
-          handleNameSelect(nameSuggestions[selectedSuggestionIndex])
+          void handleNameSelect(nameSuggestions[selectedSuggestionIndex])
         }
         break
       case 'Escape':
@@ -496,7 +512,7 @@ export default function Prescription() {
                       <div
                         key={index}
                         className={`${styles.suggestionItem} ${index === selectedSuggestionIndex ? styles.selected : ''}`}
-                        onClick={() => handleNameSelect(name)}
+                        onClick={() => void handleNameSelect(name)}
                       >
                         <Bi>{name}</Bi>
                       </div>
