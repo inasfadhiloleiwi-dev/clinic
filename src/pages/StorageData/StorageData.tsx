@@ -54,14 +54,15 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
   const [selectedRows, setSelectedRows] = useState<string[]>([])
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false)
 
-  const refresh = async () => {
+  // silent: background refresh after a sync; keeps open forms and selections.
+  const refresh = async (silent = false) => {
     try {
-      setLoading(true)
+      if (!silent) setLoading(true)
       const data = await loadRecords()
       // Filter out treatment records - they are now stored separately
       const nonTreatmentRecords = data.filter(record => record.category !== 'treatments')
       setRecords(nonTreatmentRecords)
-      setSelectedRows([])
+      if (!silent) setSelectedRows([])
     } catch (error) {
       console.error('Error loading records:', error)
       setNotification({ type: 'error', message: 'Failed to load data' })
@@ -75,7 +76,7 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
   }, [])
 
   useEffect(() => {
-    const onPulled = () => void refresh()
+    const onPulled = () => void refresh(true)
     window.addEventListener(DATA_PULLED_EVENT, onPulled)
     return () => window.removeEventListener(DATA_PULLED_EVENT, onPulled)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -194,7 +195,7 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
   const handleVisitStatus = async (id: string, status: 'waiting' | 'seen') => {
     try {
       await setVisitStatus(id, status)
-      await refresh()
+      await refresh(true)
     } catch (e) {
       console.error(e)
       setNotification({ type: 'error', message: 'Failed to update the waiting list' })

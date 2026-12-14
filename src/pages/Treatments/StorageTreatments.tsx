@@ -53,12 +53,13 @@ export default function StorageTreatments({
   const [editingId, setEditingId] = useState<string | undefined>(undefined)
   const [editValues, setEditValues] = useState<TreatmentFormState | undefined>(undefined)
 
-  const refresh = async () => {
+  // silent: background refresh after a sync; keeps open forms and selections.
+  const refresh = async (silent = false) => {
     try {
-      setLoading(true)
+      if (!silent) setLoading(true)
       const data = await loadTreatments()
       setRecords(data)
-      setSelectedRows([]) // Clear selection after refresh
+      if (!silent) setSelectedRows([]) // Clear selection after refresh
     } catch (error) {
       console.error('Error loading treatment records:', error)
       setNotification({ type: 'error', message: 'Failed to load treatment data' })
@@ -72,7 +73,7 @@ export default function StorageTreatments({
   }, [])
 
   useEffect(() => {
-    const onPulled = () => void refresh()
+    const onPulled = () => void refresh(true)
     window.addEventListener(DATA_PULLED_EVENT, onPulled)
     return () => window.removeEventListener(DATA_PULLED_EVENT, onPulled)
     // eslint-disable-next-line react-hooks/exhaustive-deps
