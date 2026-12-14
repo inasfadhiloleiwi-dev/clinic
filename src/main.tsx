@@ -10,6 +10,12 @@ import { SyncProvider } from './context/SyncContext.tsx'
 
 setupServiceWorker()
 
+// All tabs of one browser profile share one sign-in. If another tab signs in with a
+// different account or role, reload so this tab never keeps showing (or saving as) the old one.
+window.addEventListener('storage', (e) => {
+  if (e.key === 'clinic_google_user' || e.key === 'medicaldata_session') window.location.reload()
+})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
