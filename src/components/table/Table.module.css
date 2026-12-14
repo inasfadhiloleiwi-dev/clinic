@@ -1,0 +1,134 @@
+.tableContainer {
+  flex: 1;
+  min-width: 0;
+  margin-inline: 12px;
+  overflow-x: auto;
+  overflow-y: auto;
+  border-radius: 0;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--disable-gray);
+}
+
+.table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.table th {
+  background: var(--brand-primary);
+  color: var(--white);
+  padding: 12px 8px;
+  text-align: center;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border: 1px solid white;
+  white-space: nowrap;
+}
+
+.table th input[type='checkbox'] {
+  cursor: pointer;
+  transform: scale(1.2);
+}
+
+.table td {
+  padding: 8px;
+  vertical-align: middle;
+  text-align: center;
+  border: 1px solid var(--disable-gray);
+  white-space: nowrap;
+}
+
+.table tr:hover {
+  background: var(--gray-light);
+}
+
+.row {
+  border: 1px solid var(--gray-light);
+}
+
+.selectedRow {
+  background: rgba(0, 123, 255, 0.1) !important;
+}
+
+.selectedRow:hover {
+  background: rgba(0, 123, 255, 0.2) !important;
+}
+
+.actionsHeaderCell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 140px;
+  white-space: nowrap;
+}
+
+.actionsCell {
+  text-align: center;
+  vertical-align: middle;
+  min-width: 140px;
+}
+
+.actionsGroup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.actionsGroup input[type='checkbox'] {
+  cursor: pointer;
+  transform: scale(1.2);
+  flex-shrink: 0;
+}
+
+.numberCell {
+  text-align: center;
+  font-weight: 600;
+  color: var(--brand-primary);
+  min-width: 50px;
+}
+
+.categoryCell {
+  font-weight: 600;
+  text-align: center;
+  color: var(--brand-primary) !important;
+}
+
+.emptyCell {
+  color: #dc3545 !important;
+  font-weight: 600;
+  font-style: italic;
+  background-color: rgba(220, 53, 69, 0.1) !important;
+}
+
+.iconBtn {
+  background: var(--brand-primary);
+  color: var(--white);
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: all 0.2s ease;
+  min-width: auto;
+  white-space: nowrap;
+}
+
+.iconBtn:hover {
+  background: var(--brand-secondary);
+  transform: translateY(-1px);
+}
+
+.iconBtn:active {
+  transform: translateY(0);
+}

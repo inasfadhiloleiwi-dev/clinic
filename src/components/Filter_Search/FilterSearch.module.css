@@ -1,0 +1,237 @@
+.container {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 280px;
+  max-width: 380px;
+  height: 40px;
+  background: var(--white);
+  border: 1px solid var(--brand-primary);
+  border-radius: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+  direction: ltr;
+}
+
+.divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--gray-light);
+  flex-shrink: 0;
+}
+
+.searchWrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 0 10px;
+}
+
+.searchIcon {
+  color: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.searchInput {
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  direction: ltr;
+}
+
+.searchInput::placeholder {
+  color: var(--gray-400);
+}
+
+.clearButton {
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+
+.clearButton:hover {
+  color: var(--brand-accent);
+}
+
+.filterWrapper {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.filterButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: none;
+  background: var(--brand-primary);
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  height: 100%;
+  white-space: nowrap;
+}
+
+.filterButton:hover {
+  background: var(--brand-secondary);
+}
+
+.filterActive {
+  background: var(--brand-secondary);
+  box-shadow: inset 0 0 0 2px var(--brand-primary-light);
+}
+
+.chevron {
+  font-size: 0.65rem;
+  opacity: 0.9;
+  transition: transform 0.2s;
+}
+
+.chevronRotate {
+  transform: rotate(180deg);
+}
+
+.clearFilterBtn {
+  background: var(--brand-accent);
+  color: var(--white);
+  border: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.clearFilterBtn:hover {
+  transform: scale(1.1);
+}
+
+.filterDropdown {
+  background: var(--white);
+  border: 1px solid var(--gray-light);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 320px;
+  overflow-y: auto;
+  animation: slideDown 0.2s ease-out;
+}
+
+.filterDropdownHeader {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--gray-light);
+}
+
+.filterCheckboxList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.selectAllRow {
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--gray-light);
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.filterCheckboxItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.filterCheckboxItem:hover {
+  background: var(--gray-50);
+}
+
+.filterCheckboxItem input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.suggestionsDropdown {
+  background: var(--white);
+  border: 1px solid var(--gray-light);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  max-height: 220px;
+  overflow-y: auto;
+  animation: slideDown 0.2s ease-out;
+}
+
+.suggestionItem {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  text-align: left;
+  direction: ltr;
+  border-bottom: 1px solid var(--gray-100);
+  transition: background 0.15s;
+}
+
+.suggestionItem:last-child {
+  border-bottom: none;
+}
+
+.suggestionItem:hover {
+  background: var(--gray-50);
+  color: var(--brand-primary);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,271 @@
+.header {
+  background: var(--brand-navy);
+  border-bottom: 2px solid var(--gray-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  top: 0; /* Start at the top */
+  left: 0;
+  right: 0;
+  z-index: 100;
+  width: 100%;
+  height: 55px;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  width: 100%;
+  min-height: 50px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.leftSection {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.rightSection {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  gap: 0.5rem;
+}
+
+.syncButton {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.syncButton:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.syncButton:active {
+  transform: translateY(0);
+}
+
+.syncButtonActive {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.syncButtonWarning {
+  border-color: #fca5a5;
+  background: rgba(254, 202, 202, 0.18);
+}
+
+.syncButtonSuccess {
+  border-color: #86efac;
+  background: rgba(134, 239, 172, 0.15);
+}
+
+.syncIcon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+}
+
+.syncIconSpin {
+  animation: syncSpin 0.9s linear infinite;
+}
+
+.syncLabel {
+  white-space: nowrap;
+}
+
+@keyframes syncSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.backButton {
+  background: var(--white);
+  color: var(--black);
+  border: 2px solid var(--white);
+  padding: 0.2rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 100px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.backButton:hover {
+  background: var(--white);
+  border-color: var(--white);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.backButton:active {
+  transform: translateY(0);
+}
+
+.backButton:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.pageTitle {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--white);
+  margin: 0;
+  text-align: left;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.iconButton {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--white);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+.iconButton:active {
+  transform: translateY(0);
+}
+
+.iconButton:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.profileButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 220px;
+  padding: 0.1rem 0.55rem 0.1rem 0.25rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--white);
+}
+
+.profileButton:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.profileButtonActive {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+}
+
+.profileButtonActive .profileName {
+  color: var(--black);
+}
+
+.profileAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--white);
+}
+
+.profileAvatarFallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-primary);
+  color: var(--white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 2px solid var(--white);
+}
+
+.profileName {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--white);
+}
+
+@media (max-width: 600px) {
+  .syncLabel {
+    display: none;
+  }
+
+  .syncButton {
+    padding: 0.35rem;
+    min-width: 36px;
+    justify-content: center;
+  }
+
+  .profileName {
+    display: none;
+  }
+
+  .profileButton {
+    max-width: 48px;
+    padding: 0.2rem;
+  }
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .header {
+    top: 0; /* Start at the top */
+  }
+}

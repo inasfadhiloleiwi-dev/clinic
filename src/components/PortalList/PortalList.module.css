@@ -1,0 +1,378 @@
+.portal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.userHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  background: var(--gray-light);
+  border-radius: 8px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--brand-primary);
+  flex-shrink: 0;
+}
+
+.avatarFallback {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-primary);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.userName {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--black);
+}
+
+.userEmail {
+  font-size: 0.78rem;
+  color: var(--black-sub);
+  word-break: break-all;
+}
+
+/* List window */
+.listWindow {
+  border: 2px solid var(--gray-light);
+  border-radius: 10px;
+  overflow: visible;
+  background: var(--white);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.selectWrap {
+  position: relative;
+  z-index: 20;
+}
+
+/* Clickable bar — portal select trigger */
+.listBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.85rem;
+  border: none;
+  background: var(--white);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+  box-sizing: border-box;
+}
+
+.listBar:hover {
+  background: rgba(30, 58, 138, 0.05);
+}
+
+.listBarOpen {
+  background: rgba(30, 58, 138, 0.08);
+  border-radius: 8px 8px 0 0;
+}
+
+.listBarLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--brand-primary);
+  flex-shrink: 0;
+}
+
+.listBarValue {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--black);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listBarChevron {
+  font-size: 0.7rem;
+  color: var(--black-sub);
+  flex-shrink: 0;
+}
+
+/* Floating dropdown — outside document flow */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--white);
+  border: 2px solid var(--brand-primary);
+  border-radius: 10px;
+  box-shadow:
+    0 10px 25px rgba(30, 58, 138, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.08);
+  animation: dropdownSlide 0.2s ease;
+  overflow: hidden;
+}
+
+@keyframes dropdownSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.listItem {
+  margin: 0;
+  border-bottom: 1px solid var(--gray-light);
+}
+
+.listItem:last-child {
+  border-bottom: none;
+}
+
+.listRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: none;
+  background: var(--white);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+  box-sizing: border-box;
+}
+
+.listRow:hover {
+  background: rgba(30, 58, 138, 0.06);
+}
+
+.listRowActive {
+  background: rgba(30, 58, 138, 0.12);
+  box-shadow: inset 3px 0 0 var(--brand-primary);
+}
+
+.portalIcon {
+  font-size: 1.4rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.portalLabels {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.portalName {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--black);
+}
+
+.portalNameAr {
+  font-size: 0.8rem;
+  color: var(--black-sub);
+}
+
+.portalParam {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  background: rgba(30, 58, 138, 0.1);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Password bar — appears only after selection (stays in box, below select) */
+.passwordBar {
+  border-top: 2px solid var(--gray-light);
+  margin-top: 0;
+  background: rgba(30, 58, 138, 0.06);
+  padding: 0.55rem 0.65rem;
+  animation: barSlide 0.25s ease;
+}
+
+@keyframes barSlide {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 60px;
+  }
+}
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.passwordInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 2.5rem 0.6rem 0.75rem;
+  font-size: 1rem;
+  border: 2px solid var(--brand-primary);
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  background: var(--white);
+  color: var(--black);
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.15);
+}
+
+.eyeButton {
+  position: absolute;
+  right: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--black-sub);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.eyeButton:hover {
+  color: var(--brand-primary);
+  background: rgba(30, 58, 138, 0.08);
+}
+
+.eyeIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.passwordInput::placeholder {
+  color: var(--black-sub);
+  font-style: italic;
+}
+
+.passwordInput:focus {
+  border-color: var(--brand-secondary);
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+}
+
+.passwordInput:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.enterButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 2px solid var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--white);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.enterButton:hover:not(:disabled) {
+  background: var(--brand-secondary);
+  border-color: var(--brand-secondary);
+}
+
+.enterButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.backButton {
+  width: 100%;
+  padding: 0.55rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--black);
+  background: var(--white);
+  border: 2px solid var(--gray-light);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.backButton:hover:not(:disabled) {
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  background: rgba(30, 58, 138, 0.05);
+}
+
+.backButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.helpText {
+  margin: 0.35rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--gray-light);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--black-sub);
+  text-align: center;
+}
+
+.helpLink {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: var(--brand-primary);
+  font-weight: 600;
+  word-break: break-all;
+  text-decoration: none;
+}
+
+.helpLink:hover {
+  text-decoration: underline;
+  color: var(--brand-secondary);
+}

@@ -1,0 +1,577 @@
+.wrapper {
+  padding: 1rem;
+  padding-left: 0; /* Leave left side for fixed sidebar */
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: auto;
+  overflow-x: auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: auto;
+  text-align: center;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pageLayout {
+  display: flex;
+  width: 100%;
+  gap: 3rem;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 600px;
+}
+
+/* Left (form) — shrinks and adapts to any screen width */
+.leftSection {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Right (preview) — never changes size, stays fixed on the right */
+.rightSection {
+  flex: 0 0 595px;
+  width: 595px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+
+.prescriptionPreview {
+  position: relative;
+  width: 100%;
+  max-width: 595px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  aspect-ratio: 1 / 1.414;
+}
+
+.prescriptionImage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.prescriptionImage img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  aspect-ratio: 1 / 1.414;
+}
+
+.prescriptionOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.infoBar {
+  position: absolute;
+  top: 21.5%;
+  left: 1%;
+  right: 1%;
+  background: white;
+  border-radius: 8px;
+  padding: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 20;
+  direction: rtl;
+}
+
+.infoTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.infoTable th {
+  background: #6f42c1;
+  color: white;
+  padding: 0.2rem 0;
+  text-align: center;
+  font-weight: bold;
+  font-size: 1rem;
+  border: 1px solid #5a32a3;
+}
+
+.infoTable td {
+  padding: 0.2rem 0rem;
+  text-align: center;
+  border: 1px solid #e1e5e9;
+  font-size: 1rem;
+  font-weight: bold;
+  background: white;
+  color: #333;
+}
+
+.rxBar {
+  position: absolute;
+  top: 31%;
+  left: 1%;
+  right: 1%;
+  border-radius: 8px;
+  margin-left: 1.5rem;
+  padding: 0.2rem;
+  z-index: 20;
+  direction: ltr;
+  display: flex;
+  align-items: center;
+}
+
+.rxText {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #6f42c1;
+  margin-left: 1rem;
+}
+
+
+
+
+
+/* Patient Information Overlay */
+.patientName {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.patientAge {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+}
+
+.prescriptionDate {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+}
+
+.boxContent {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.boxLabel {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #6f42c1;
+  text-align: right;
+  direction: rtl;
+}
+
+
+
+
+/* Treatments Table Overlay */
+.treatmentsTableOverlay {
+  position: absolute;
+  top: 37%;
+  left: 7.6%;
+  right: 1.3%;
+  max-height: 40%;
+  overflow-y: auto;
+  border-radius: 8px;
+  direction: ltr;
+}
+
+.treatmentsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  direction: ltr;
+}
+
+.treatmentsTable th {
+  background: #6f42c1;
+  color: white;
+  padding: 0.4rem 0.3rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.7rem;
+  border: 1px solid #5a32a3;
+}
+
+.treatmentsTable td {
+  padding: 0.3rem 0.2rem;
+  text-align: center;
+  border: 1px solid #e1e5e9;
+  font-size: 0.7rem;
+  font-weight: bold;
+  background: white;
+}
+
+.treatmentsTable tr:nth-child(even) td {
+  background: #f8f9fa;
+}
+
+.treatmentsTable tr:hover td {
+  background: #e3f2fd;
+}
+
+.emptyTreatment {
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+}
+
+.content h1 {
+  color: var(--brand-primary);
+  margin-bottom: 1rem;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.content p {
+  color: var(--black);
+  font-size: 1.1rem;
+  opacity: 0.8;
+}
+
+.noDataMessage {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  max-width: 600px;
+}
+
+.noDataMessage p {
+  color: #856404;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.form {
+  width: 100%;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  margin-top: 0;
+  min-height: auto;
+}
+
+.formGroup {
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.icon {
+  font-size: 1.2rem;
+}
+
+.inputContainer {
+  position: relative;
+}
+
+.input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background-color: white;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.input:read-only {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  cursor: not-allowed;
+}
+
+.textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background-color: white;
+  color: #333;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 100px;
+  font-family: inherit;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.textarea:read-only {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  cursor: not-allowed;
+}
+
+.treatmentTable {
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: white;
+  min-height: 200px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.treatmentTable.empty {
+  border: none;
+  background: transparent;
+  min-height: auto;
+  margin-bottom: 5rem;
+}
+
+.tableHeader {
+  display: grid;
+  grid-template-columns: 60px minmax(120px, 1fr) minmax(100px, 1fr) minmax(100px, 1fr) minmax(100px, 1fr) minmax(120px, 1fr);
+  min-width: 720px;
+  background-color: #6f42c1;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.headerCell {
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  white-space: nowrap;
+}
+
+.headerCell:last-child {
+  border-right: none;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 60px minmax(120px, 1fr) minmax(100px, 1fr) minmax(100px, 1fr) minmax(100px, 1fr) minmax(120px, 1fr);
+  min-width: 720px;
+  border-bottom: 1px solid #e1e5e9;
+}
+
+.tableRow:last-child {
+  border-bottom: none;
+}
+
+.numberCell {
+  background-color: #6f42c1;
+  color: white;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dataCell {
+  padding: 0.75rem 0.5rem;
+  background-color: #f8f9fa;
+  color: #6c757d;
+  border-right: 1px solid #e1e5e9;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.dataCell:last-child {
+  border-right: none;
+}
+
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 2px solid var(--brand-primary);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.suggestionItem {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+}
+
+.suggestionItem:hover,
+.suggestionItem.selected {
+  background-color: #f8f9fa;
+}
+
+.suggestionItem.selected {
+  background-color: var(--brand-primary);
+  color: white;
+}
+
+.suggestionItem:last-child {
+  border-bottom: none;
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.buttonGroup > * {
+  flex-shrink: 0;
+}
+
+.submitButton, .clearButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.submitButton {
+  background-color: var(--brand-primary);
+  color: white;
+}
+
+.submitButton:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.clearButton {
+  background-color: #6c757d;
+  color: white;
+}
+
+.clearButton:hover {
+  background-color: #5a6268;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+}
+
+/* Small screens: left shrinks, right drops below */
+@media (max-width: 960px) {
+  .wrapper {
+    padding: 0.5rem;
+    overflow-x: hidden;
+  }
+
+  .pageLayout {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: auto;
+  }
+
+  /* Left section fills full width and adapts */
+  .leftSection {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Right section drops below, keeps its natural size, centered */
+  .rightSection {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 595px;
+  }
+
+  .form {
+    padding: 1rem;
+  }
+
+  .label {
+    font-size: 0.9rem;
+  }
+
+  .input,
+  .textarea {
+    font-size: 0.9rem;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .content h1 {
+    font-size: 1.4rem;
+  }
+}

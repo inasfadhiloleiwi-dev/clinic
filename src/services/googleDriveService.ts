@@ -1,0 +1,376 @@
+import { formatGoogleOAuthError } from '../lib/googleOAuthHelp'
+import { GOOGLE_CLIENT_ID } from '../config'
+import { DATA_FOLDER_NAME, PATIENTS_FILE, TREATMENTS_FILE } from './storageConstants'
+import {
+  clearDriveAccount,
+  clearDriveFolderId,
+  getDriveAccountEmail,
+  getDriveFolderId,
+  isDriveAccountLinked,
+  setDriveAccountEmail,
+  setDriveFolderId,
+} from './syncPreferences'
+
+// drive.file: the app can only see the files it created itself (the clinic folder).
+const DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.file'
+
+const TOKEN_KEY = 'medicaldata_drive_access_token'
+const TOKEN_EXPIRY_KEY = 'medicaldata_drive_token_expiry'
+const GIS_SCRIPT = 'https://accounts.google.com/gsi/client'
+function getClientId(): string {
+  if (!GOOGLE_CLIENT_ID) {
+    throw new Error('Google Client ID is missing. Set VITE_GOOGLE_CLIENT_ID (see SETUP_AR.md).')
+  }
+  return GOOGLE_CLIENT_ID
+}
+
+export type DriveUser = {
+  email: string
+  displayName: string
+  photoURL: string | null
+  accessToken: string
+}
+
+type TokenClient = {
+  requestAccessToken: (cfg?: { prompt?: string; hint?: string }) => void
+}
+
+let tokenClient: TokenClient | null = null
+let gisScriptPromise: Promise<void> | null = null
+
+function loadGisScript(): Promise<void> {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('Google Identity Services require a browser'))
+  }
+  if (window.google?.accounts?.oauth2) return Promise.resolve()
+  if (gisScriptPromise) return gisScriptPromise
+  gisScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = GIS_SCRIPT
+    script.async = true
+    script.onload = () => resolve()
+    script.onerror = () => reject(new Error('Failed to load Google Identity Services'))
+    document.head.appendChild(script)
+  })
+  return gisScriptPromise
+}
+
+function storeToken(accessToken: string, expiresInSeconds: number): void {
+  sessionStorage.setItem(TOKEN_KEY, accessToken)
+  sessionStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + expiresInSeconds * 1000 - 60_000))
+}
+
+export function getStoredDriveToken(): string | null {
+  const token = sessionStorage.getItem(TOKEN_KEY)
+  const expiry = Number(sessionStorage.getItem(TOKEN_EXPIRY_KEY) ?? 0)
+  if (!token || Date.now() >= expiry) return null
+  return token
+}
+
+function clearStoredDriveToken(): void {
+  sessionStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(TOKEN_EXPIRY_KEY)
+}
+
+async function readDriveApiError(res: Response): Promise<string> {
+  try {
+    const json = (await res.json()) as { error?: { message?: string } }
+    return json.error?.message ?? res.statusText
+  } catch {
+    return res.statusText
+  }
+}
+
+export async function verifyDriveToken(accessToken: string): Promise<boolean> {
+  try {
+    await ensureDriveDataFolder(accessToken)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function verifyStoredDriveAccess(): Promise<boolean> {
+  const token = getStoredDriveToken()
+  return token ? verifyDriveToken(token) : false
+}
+
+async function fetchDriveUser(
+  accessToken: string,
+): Promise<{ email: string; displayName: string; photoURL: string | null }> {
+  const res = await fetch('https://www.googleapis.com/drive/v3/about?fields=user', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+  const json = (await res.json()) as {
+    user?: { emailAddress?: string; displayName?: string; photoLink?: string }
+  }
+  const email = json.user?.emailAddress
+  if (!email) throw new Error('Google account email not available')
+  return {
+    email,
+    displayName: json.user?.displayName ?? '',
+    photoURL: json.user?.photoLink ?? null,
+  }
+}
+
+export async function linkDriveWithAccessToken(
+  accessToken: string,
+  email: string,
+  expiresInSeconds = 3600,
+): Promise<void> {
+  const trimmedEmail = email.trim()
+  if (!trimmedEmail) throw new Error('Google account email not available')
+  storeToken(accessToken, expiresInSeconds)
+  setDriveAccountEmail(trimmedEmail)
+  try {
+    await ensureDriveDataFolder(accessToken)
+  } catch (err) {
+    clearStoredDriveToken()
+    clearDriveAccount()
+    throw err instanceof Error ? err : new Error(String(err))
+  }
+}
+
+function isDriveLinkedForEmail(email: string): boolean {
+  const linked = getDriveAccountEmail()
+  return (
+    isDriveAccountLinked() &&
+    Boolean(getStoredDriveToken()) &&
+    linked?.toLowerCase() === email.trim().toLowerCase()
+  )
+}
+
+type Prompt = '' | 'none' | 'consent' | 'select_account'
+
+function requestDriveAccessToken(
+  loginHint: string | undefined,
+  prompt: Prompt,
+): Promise<DriveUser> {
+  return new Promise((resolve, reject) => {
+    const oauth2 = window.google?.accounts?.oauth2
+    if (!oauth2) {
+      reject(new Error('Google Identity Services failed to initialize'))
+      return
+    }
+    tokenClient = oauth2.initTokenClient({
+      client_id: getClientId(),
+      scope: DRIVE_SCOPES,
+      error_callback: (err: { type?: string }) => {
+        reject(new Error(err?.type === 'popup_closed' ? 'popup_closed' : `Google sign-in failed (${err?.type ?? 'unknown'})`))
+      },
+      callback: (response) => {
+        if (response.error) {
+          reject(new Error(formatGoogleOAuthError(String(response.error))))
+          return
+        }
+        if (!response.access_token) {
+          reject(new Error('No access token received from Google'))
+          return
+        }
+        storeToken(response.access_token, Number(response.expires_in ?? 3600))
+        void (async () => {
+          try {
+            const driveUser = await fetchDriveUser(response.access_token!)
+            const fetchedEmail = driveUser.email
+            if (
+              loginHint &&
+              fetchedEmail.toLowerCase() !== loginHint.trim().toLowerCase()
+            ) {
+              clearStoredDriveToken()
+              reject(new Error('Use the same Gmail account you signed in with.'))
+              return
+            }
+            setDriveAccountEmail(fetchedEmail)
+            await ensureDriveDataFolder(response.access_token!)
+            resolve({ ...driveUser, accessToken: response.access_token! })
+          } catch (err) {
+            clearStoredDriveToken()
+            clearDriveAccount()
+            reject(err instanceof Error ? err : new Error(String(err)))
+          }
+        })()
+      },
+    })
+    tokenClient!.requestAccessToken({ prompt, ...(loginHint ? { hint: loginHint } : {}) })
+  })
+}
+
+let autoLinkInFlight: Promise<boolean> | null = null
+
+export async function autoLinkGoogleDrive(loginEmail: string): Promise<boolean> {
+  const email = loginEmail.trim()
+  if (!email) return false
+  if (isDriveLinkedForEmail(email) && (await verifyStoredDriveAccess())) return true
+
+  if (autoLinkInFlight) return autoLinkInFlight
+  autoLinkInFlight = (async () => {
+    const linked = getDriveAccountEmail()
+    if (linked && linked.toLowerCase() !== email.toLowerCase()) await disconnectGoogleDrive()
+    await loadGisScript()
+    if (!window.google?.accounts?.oauth2) return false
+    for (const prompt of ['' as const, 'none' as const]) {
+      try {
+        await requestDriveAccessToken(email, prompt)
+        if (isDriveLinkedForEmail(email) && (await verifyStoredDriveAccess())) return true
+      } catch {
+        /* continue */
+      }
+    }
+    try {
+      await requestDriveAccessToken(email, 'consent')
+      return isDriveLinkedForEmail(email) && (await verifyStoredDriveAccess())
+    } catch {
+      return false
+    }
+  })()
+  try {
+    return await autoLinkInFlight
+  } finally {
+    autoLinkInFlight = null
+  }
+}
+
+export async function connectGoogleDrive(
+  forceAccountPicker = false,
+  loginHint?: string,
+): Promise<DriveUser> {
+  await loadGisScript()
+  if (!window.google?.accounts?.oauth2) {
+    throw new Error('Google Identity Services failed to initialize')
+  }
+  return requestDriveAccessToken(loginHint, forceAccountPicker ? 'select_account' : 'consent')
+}
+
+export async function disconnectGoogleDrive(): Promise<void> {
+  clearStoredDriveToken()
+  clearDriveAccount()
+}
+
+async function driveRequest(path: string, token: string, init?: RequestInit): Promise<Response> {
+  return fetch(`https://www.googleapis.com/drive/v3${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, ...(init?.headers ?? {}) },
+  })
+}
+
+async function verifyFolderId(token: string, folderId: string): Promise<boolean> {
+  const res = await driveRequest(`/files/${folderId}?fields=id,trashed`, token)
+  if (!res.ok) return false
+  const json = (await res.json()) as { id?: string; trashed?: boolean }
+  return Boolean(json.id && !json.trashed)
+}
+
+async function findFolderByName(token: string, name: string): Promise<string | null> {
+  const q = encodeURIComponent(
+    `mimeType='application/vnd.google-apps.folder' and name='${name}' and trashed=false`,
+  )
+  const res = await driveRequest(`/files?q=${q}&fields=files(id)&pageSize=5&spaces=drive`, token)
+  if (res.status === 403 || !res.ok) return null
+  const json = (await res.json()) as { files?: { id: string }[] }
+  return json.files?.[0]?.id ?? null
+}
+
+async function createDataFolder(token: string): Promise<string> {
+  const res = await driveRequest('/files', token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: DATA_FOLDER_NAME,
+      mimeType: 'application/vnd.google-apps.folder',
+    }),
+  })
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+  const created = (await res.json()) as { id: string }
+  return created.id
+}
+
+export async function ensureDriveDataFolder(accessToken?: string): Promise<string> {
+  const token = accessToken ?? getStoredDriveToken()
+  if (!token) throw new Error('Google Drive is not connected')
+  const cached = getDriveFolderId()
+  if (cached && (await verifyFolderId(token, cached))) return cached
+  clearDriveFolderId()
+  let folderId = await findFolderByName(token, DATA_FOLDER_NAME)
+  if (!folderId) folderId = await createDataFolder(token)
+  setDriveFolderId(folderId)
+  return folderId
+}
+
+async function findFileInFolder(
+  token: string,
+  folderId: string,
+  filename: string,
+): Promise<string | null> {
+  const q = encodeURIComponent(
+    `'${folderId}' in parents and name='${filename}' and trashed=false`,
+  )
+  const res = await driveRequest(`/files?q=${q}&fields=files(id)&pageSize=1&spaces=drive`, token)
+  if (!res.ok) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
+  const json = (await res.json()) as { files?: { id: string }[] }
+  return json.files?.[0]?.id ?? null
+}
+
+export async function readJsonFromDrive<T>(filename: string): Promise<T | null> {
+  const token = getStoredDriveToken()
+  if (!token) throw new Error('Google Drive is not connected')
+  const folderId = await ensureDriveDataFolder(token)
+  const fileId = await findFileInFolder(token, folderId, filename)
+  if (!fileId) return null
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error(`Failed to download ${filename}`)
+  const text = await res.text()
+  if (!text.trim()) return null
+  return JSON.parse(text) as T
+}
+
+export async function writeJsonToDrive(filename: string, data: unknown): Promise<void> {
+  const token = getStoredDriveToken()
+  if (!token) throw new Error('Google Drive is not connected')
+  const folderId = await ensureDriveDataFolder(token)
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const existingId = await findFileInFolder(token, folderId, filename)
+  const metadata = { name: filename, mimeType: 'application/json' }
+  if (existingId) {
+    const form = new FormData()
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }))
+    form.append('file', blob)
+    const res = await fetch(
+      `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`,
+      { method: 'PATCH', headers: { Authorization: `Bearer ${token}` }, body: form },
+    )
+    if (!res.ok) throw new Error(`Failed to update ${filename}`)
+    return
+  }
+  const form = new FormData()
+  form.append(
+    'metadata',
+    new Blob([JSON.stringify({ ...metadata, parents: [folderId] })], { type: 'application/json' }),
+  )
+  form.append('file', blob)
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  })
+  if (!res.ok) throw new Error(`Failed to upload ${filename}`)
+}
+
+export async function uploadAllJsonToDrive(patients: unknown[], treatments: unknown[]): Promise<void> {
+  await writeJsonToDrive(PATIENTS_FILE, patients)
+  await writeJsonToDrive(TREATMENTS_FILE, treatments)
+}
+
+export async function downloadAllJsonFromDrive(): Promise<{
+  patients: unknown[]
+  treatments: unknown[]
+}> {
+  const patients = (await readJsonFromDrive<unknown[]>(PATIENTS_FILE)) ?? []
+  const treatments = (await readJsonFromDrive<unknown[]>(TREATMENTS_FILE)) ?? []
+  return {
+    patients: Array.isArray(patients) ? patients : [],
+    treatments: Array.isArray(treatments) ? treatments : [],
+  }
+}

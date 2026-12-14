@@ -1,0 +1,220 @@
+.content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem 0.25rem;
+  overflow-x: hidden;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  max-width: 100%;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.doctorCard {
+  background: linear-gradient(135deg, #627ae6 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 1.25rem 1rem;
+  color: white;
+  text-align: right;
+  width: 100%;
+  max-width: 680px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: visible;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  height: fit-content;
+}
+
+.cardHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.appTitle {
+  color: white;
+  font-size: clamp(1.1rem, 4vw, 1.45rem);
+  font-weight: 700;
+  margin: 0;
+  text-align: center;
+  line-height: 1.35;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  direction: ltr;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.appVersion {
+  margin: 0;
+  font-size: clamp(0.75rem, 3vw, 0.85rem);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+  direction: ltr;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.appVersion span {
+  font-weight: 600;
+}
+
+.cardDetails {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  text-align: right;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.logoCircle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 8px;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    0 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+.cardLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.doctorHeader {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.doctorTitle {
+  font-size: 1rem;
+  font-weight: 500;
+  opacity: 0.9;
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.doctorName {
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  font-weight: bold;
+  color: white;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.specialties {
+  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.specialtiesTitle {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: white;
+}
+
+.specialtiesList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.specialtiesList li {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  border-right: 3px solid rgba(255, 255, 255, 0.5);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.contactInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.contactItem {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.75rem;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.contactLabel {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 0.2rem;
+}
+
+.contactValue {
+  font-size: 0.9rem;
+  color: white;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

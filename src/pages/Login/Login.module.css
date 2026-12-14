@@ -1,0 +1,342 @@
+/* Login — single card layout */
+
+.page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: auto;
+  padding: 0.5rem 1rem 1rem;
+  box-sizing: border-box;
+}
+
+.card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--gray-light);
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Compact header */
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem 0.65rem;
+  text-align: center;
+}
+
+.logo {
+  width: 165px;
+  height: auto;
+  object-fit: contain;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.clinicName {
+  margin: 0;
+  color: var(--red);
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.systemName {
+  margin: 0;
+  color: var(--black);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.divider {
+  height: 1px;
+  background: var(--gray-light);
+  margin: 0 1rem;
+}
+
+/* Stepper */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.25rem 0.35rem;
+}
+
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stepCircle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: var(--gray-light);
+  color: var(--black-sub);
+  border: 2px solid var(--gray-light);
+  transition: all 0.2s ease;
+}
+
+.stepCircleActive {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+  background: var(--white);
+}
+
+.stepCircleDone {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--white);
+}
+
+.stepLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--black-sub);
+}
+
+.stepLine {
+  flex: 1;
+  height: 2px;
+  min-width: 24px;
+  max-width: 48px;
+  background: var(--gray-light);
+  margin: 0 0.25rem;
+  margin-bottom: 1rem;
+  border-radius: 1px;
+  transition: background 0.2s ease;
+}
+
+.stepLineActive {
+  background: var(--brand-primary);
+}
+
+/* Body */
+.cardBody {
+  padding: 0.35rem 1.25rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-align: center;
+}
+
+.loadingHint {
+  margin: 0;
+  text-align: center;
+  color: var(--black-sub);
+  font-size: 0.9rem;
+}
+
+.configError {
+  margin: 0;
+  text-align: center;
+  color: var(--red);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.configError code {
+  font-size: 0.85em;
+}
+
+.googleButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: var(--white);
+  color: #3c4043;
+  border: 2px solid #dadce0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.googleButton:hover:not(:disabled) {
+  background: #f8f9fa;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.25);
+}
+
+.googleButton:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.googleIcon {
+  display: flex;
+  align-items: center;
+}
+
+/* Step 3 — Google Drive */
+.driveHint {
+  margin: 0;
+  text-align: center;
+  color: var(--black-sub);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.driveEmail {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--black-sub);
+}
+
+.driveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+  min-width: 220px;
+  max-width: 280px;
+  align-self: center;
+  padding: 0.65rem 1.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  background: #4285f4;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(66, 133, 244, 0.35);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.driveButton:hover:not(:disabled) {
+  background: #3367d6;
+}
+
+.driveButton:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.driveError {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.driveError p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.driveErrorLink {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.filesPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: var(--gray-light);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+}
+
+.filesLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--black-sub);
+  text-align: right;
+}
+
+.fileChip {
+  display: block;
+  font-family: 'Consolas', 'SF Mono', 'Segoe UI', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--gray-light);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+}
+
+.backLink {
+  align-self: center;
+  background: none;
+  border: none;
+  color: var(--brand-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.backLink:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.backLink:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 0.35rem 0.75rem 0.75rem;
+  }
+
+  .card {
+    max-width: 100%;
+  }
+
+  .logo {
+    width: 140px;
+  }
+
+  .clinicName {
+    font-size: 1.75rem;
+  }
+
+  .systemName {
+    font-size: 1.1rem;
+  }
+}

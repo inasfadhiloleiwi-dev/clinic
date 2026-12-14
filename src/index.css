@@ -1,0 +1,238 @@
+@import 'tailwindcss';
+
+/* Prevent text selection and copying */
+* {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Arabic text support */
+input, textarea {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Arial Unicode MS';
+  text-align: left;
+  direction: ltr;
+}
+
+/* English text support */
+input[lang="en"], textarea[lang="en"] {
+  text-align: left;
+  direction: ltr;
+}
+
+/* Mixed text support - auto direction */
+input[lang="auto"], textarea[lang="auto"] {
+  text-align: start;
+  direction: auto;
+}
+
+/* Allow selection for input fields and textareas */
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+:root {
+  /* Typography */
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: bold;
+
+  /* Color scheme */
+  color-scheme: light dark;
+
+  /* Primary Colors */
+  --brand-accent: #ff3b3b;
+  --brand-primary: #6400c4;
+  --brand-secondary: #4a0096;
+  --brand-navy: #243b7a;
+  --brand-blue: #6400c4;
+  --brand-blue-hover: #4a0096;
+  --brand-primary-light: #9f40f7;
+  
+  /* Gray Colors */
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+
+  /* Surface Colors */
+  --surface-0: #ffffff;
+  --surface-1: #f9fafb;
+  --surface-app: #ffffff;
+
+  /* Text Colors */
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-on-surface: #213547;
+
+  /* Border Colors */
+  --border-soft: #e5e7eb;
+  --border-strong: #d1d5db;
+
+  /* Red Colors */
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+
+  /* Basic Colors */
+  --white: #fff;
+  --black: #000;
+  --black-light-H: #3a3a3a;
+  --black-light: rgba(0, 0, 0, 0.671);
+  --black-sub: #666;
+  --green: #43a047;
+  --green-light: #56eb5ec4;
+  --red: #e63c39;
+  --red-light: #e53835ab;
+  --yellow: #f0943f;
+  --disable-gray: #999999;
+  --gray-light: #e2e2e2;
+
+  --box-shadow-inner: inset 0 0 6px 2px rgba(56, 56, 56, 0.15);
+  --box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.1);
+
+  /* Fixed chrome (bottom nav + input action bar) */
+  --bottom-nav-height: 70px;
+  --input-actions-bar-height: 2.125rem;
+  --input-page-bottom-inset: calc(
+    var(--bottom-nav-height) + var(--input-actions-bar-height) - 1rem
+  );
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  overflow: hidden;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  font-weight: 500;
+  color: var(--brand-blue);
+  text-decoration: inherit;
+}
+a:hover {
+  color: var(--brand-blue-hover);
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  height: 100vh;
+  background-image: url('/background.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  padding-top: 52px;
+  padding-bottom: 4.25rem; /* Space for bottom navigation */
+  box-sizing: border-box;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Custom scrollbar styling */
+#root::-webkit-scrollbar {
+  width: 8px;
+}
+
+#root::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+#root::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.5);
+  border-radius: 4px;
+}
+
+#root::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.7);
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+/* Default button look — pages with custom classes (e.g. Settings .btn) override these */
+button:not([class]),
+button[class=''] {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: var(--brand-blue);
+  color: var(--white);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:not([class]):hover,
+button[class='']:hover {
+  background-color: var(--brand-blue-hover);
+  border-color: var(--brand-blue-hover);
+  color: var(--white);
+  transform: translateY(-1px);
+  box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.06);
+}
+
+button:not([class]):focus,
+button:not([class]):focus-visible,
+button[class='']:focus,
+button[class='']:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+
+/* ===== Bilingual labels (English + Arabic) - see src/i18n/bi.tsx ===== */
+.bi {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+  line-height: 1.25;
+  max-width: 100%;
+}
+.bi-en {
+  display: block;
+}
+.bi-ar {
+  display: block;
+  font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', Arial, sans-serif;
+  font-size: 0.86em;
+  font-weight: 500;
+  opacity: 0.85;
+  margin-top: 2px;
+  unicode-bidi: plaintext;
+}

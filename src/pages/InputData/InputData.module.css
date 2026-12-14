@@ -1,0 +1,249 @@
+.wrapper {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  padding-bottom: var(--input-page-bottom-inset);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  scroll-padding-bottom: var(--input-page-bottom-inset);
+}
+
+.wrapperModal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.scrollContent {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.5rem 0.75rem;
+  box-sizing: border-box;
+}
+
+/* Basic Fields */
+.basicFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  background: var(--white);
+  padding: 1rem;
+  border-radius: 10px;
+  border: 2px solid var(--gray-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.basicField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-weight: bold;
+  color: var(--black);
+  font-size: 1rem;
+  text-align: center;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 2px solid var(--gray-light);
+  background: var(--white);
+  color: var(--black);
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Radio Section */
+.radioSection {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 0.25rem;
+  padding: 0.35rem;
+  background: var(--white);
+  border-radius: 10px;
+  border: 2px solid var(--gray-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  justify-content: center;
+}
+
+.radioItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0rem 1rem;
+  background: var(--gray-light);
+  border-radius: 8px;
+  border: 2px solid var(--gray-light);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  min-height: 40px;
+  width: 100%;
+  max-width: 150px;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.radioItem:hover {
+  background: var(--brand-primary-light);
+  border-color: var(--brand-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.radioItem:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.radioItemSelected {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--white);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.radioItemSelected .radioLabel {
+  color: var(--white);
+}
+
+.radioItemSelected:hover {
+  background: var(--brand-secondary);
+  border-color: var(--brand-secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.radioItemSelected:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.radio {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--brand-primary);
+  pointer-events: auto;
+}
+
+.radioLabel {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--black);
+  cursor: pointer;
+  user-select: none;
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+}
+
+/* Checkbox Section (keeping for backward compatibility) */
+.checkboxSection {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 0.25rem;
+  padding: 0.35rem;
+  background: var(--white);
+  border-radius: 10px;
+  border: 2px solid var(--gray-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  justify-content: center;
+}
+
+.checkboxItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1rem;
+  background: var(--gray-light);
+  border-radius: 8px;
+  border: 1px solid var(--gray-light);
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--brand-primary);
+}
+
+.checkboxLabel {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--black);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Actions */
+.actionsRow {
+  margin-top: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.saveButton,
+.clearButton {
+  background: var(--brand-primary);
+  color: var(--white);
+  border: 2px solid var(--brand-primary);
+  padding: 12px 32px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.saveButton:hover {
+  background: var(--brand-secondary);
+  border-color: var(--brand-secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+}
+
+.clearButton {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.clearButton:hover {
+  background: var(--red-light);
+  border-color: var(--red-light);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+}
+
+.saveButton:active,
+.clearButton:active {
+  transform: translateY(0);
+}
+
+
