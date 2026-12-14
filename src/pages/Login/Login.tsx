@@ -15,7 +15,7 @@ import {
 } from '../../lib/auth'
 import { formatGoogleOAuthError } from '../../lib/googleOAuthHelp'
 import { getStoredDriveToken, ownsClinicData } from '../../services/googleDriveService'
-import { DATA_FOLDER_NAME, PATIENTS_FILE } from '../../services/storageConstants'
+import { DATA_FOLDER_NAME } from '../../services/storageConstants'
 import { getDriveAccountEmail, isDriveAccountLinked, setStorageBackendMode } from '../../services/syncPreferences'
 import { Bi } from '../../i18n/bi'
 import {
@@ -100,18 +100,23 @@ export default function Login({ onSuccess }: LoginProps) {
       setWho(link.role)
       return
     }
+    // A member link (?role=secretary|pharmacy) is an explicit choice: show the member screen.
+    const param = new URLSearchParams(window.location.search).get('role')
+    if (param === 'secretary' || param === 'pharmacy') return
     let cancelled = false
     setDetecting(true)
-    void ownsClinicData([TEAM_MEMBERS_FILE, PATIENTS_FILE])
+    // Only the doctor's Drive holds the team list (an older test may have left a patients
+    // file in another account, so that file alone does not prove who is signing in).
+    void ownsClinicData([TEAM_MEMBERS_FILE])
       .then((isDoctor) => {
         if (cancelled) return
-        if (isDoctor) {
-          localStorage.setItem(WHO_KEY, 'doctor')
-          setWho('doctor')
-        } else if (who === 'doctor') {
-          // Not the clinic owner: never offer the doctor screen to this account by default.
-          setWho(null)
+        if (!isDoctor) {
+          // A remembered 'doctor' choice from another account on this device does not apply here.
+          if (param !== 'doctor') setWho((w) => (w === 'doctor' ? null : w))
+          return
         }
+        localStorage.setItem(WHO_KEY, 'doctor')
+        setWho('doctor')
       })
       .finally(() => !cancelled && setDetecting(false))
     return () => {
@@ -341,6 +346,9 @@ export default function Login({ onSuccess }: LoginProps) {
                 onPortalSubmit={handlePortalSubmit}
                 onBack={handleBackToStep1}
               />
+              <button type="button" className={styles.backLink} onClick={() => setWho(null)}>
+                ← Change role · تغيير الصفة
+              </button>
             </>
           )}
         </div>
