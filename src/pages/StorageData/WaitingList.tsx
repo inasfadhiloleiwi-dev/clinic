@@ -62,6 +62,11 @@ export default function WaitingList({ records, role, onOpen, onSetStatus }: Prop
             }
             style={{ width: '100%', padding: '0.5rem 0.75rem', borderRadius: 8, border: '1px solid #c4b5fd' }}
           />
+          {q.trim() !== '' && matches.length === 0 && (
+            <div style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, top: '100%', background: '#fff', border: '1px solid #ddd', borderRadius: 8, padding: '0.5rem 0.75rem' }}>
+              No patient with this name · لا يوجد مريض بهذا الاسم — {role === 'doctor' ? '' : 'use Input Patient · استخدم إدخال مريض'}
+            </div>
+          )}
           {matches.length > 0 && (
             <ul
               style={{
@@ -81,10 +86,12 @@ export default function WaitingList({ records, role, onOpen, onSetStatus }: Prop
                       Open · فتح
                     </button>
                   )}
-                  {r.visit?.status !== 'waiting' && (
+                  {r.visit?.status !== 'waiting' ? (
                     <button type="button" onClick={() => { setQ(''); onSetStatus(r.id, 'waiting') }} style={btn('#b45309')}>
                       + Waiting · إلى الانتظار
                     </button>
+                  ) : (
+                    <small style={{ color: '#b45309', fontWeight: 600 }}>⏳ Already waiting · في الانتظار</small>
                   )}
                 </li>
               ))}
