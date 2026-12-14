@@ -8,7 +8,10 @@
  *   Leave empty to allow any Google account that you add as a "test user"
  *   in your Google Cloud consent screen.
  */
-export const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim()
+// Public identifier of the clinic's own OAuth web client (not a secret).
+const DEFAULT_CLIENT_ID = '786045796464-ssjg4ukkncivp015gmh7u320v5tm4tdi.apps.googleusercontent.com'
+
+export const GOOGLE_CLIENT_ID = ((import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim() || DEFAULT_CLIENT_ID)
 
 export const ALLOWED_EMAILS = (import.meta.env.VITE_ALLOWED_EMAILS ?? '')
   .split(',')
