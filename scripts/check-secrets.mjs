@@ -56,8 +56,8 @@ function getTrackedFiles() {
   }
 }
 
-// Firebase Web config is public by design and intentionally lives in this file.
-const PUBLIC_CONFIG_FILES = new Set(['src/firebase.ts'])
+// Firebase Web config and the website-restricted Picker browser key are public by design.
+const PUBLIC_CONFIG_FILES = new Set(['src/firebase.ts', 'src/config.ts'])
 
 const filesToScan = getTrackedFiles().filter(
   (f) =>
