@@ -7,6 +7,7 @@ import {
 import { notifySyncUi } from '../services/syncUiBridge'
 import { recordRemovedIds } from './deletions'
 import { getAuthSession } from './auth'
+import { pickFrontValues } from './roles'
 
 export type FormState = Record<string, string>
 
@@ -22,6 +23,36 @@ export type SavedRecord = {
   visit?: { status: 'waiting' | 'seen'; at: number }
   /** Doctor's copy only: updatedAt of the front-desk version last exchanged with the secretary. */
   frontAt?: number
+  /** Earlier visits of a returning patient: fixed copies, oldest first (doctor's copy only). */
+  visits?: VisitSnapshot[]
+}
+
+export type VisitSnapshot = { at: number; values: FormState }
+
+function hasClinicalData(r: SavedRecord): boolean {
+  const front = pickFrontValues(r.category, r.values)
+  return Object.entries(r.values).some(([k, v]) => {
+    if (k in front || typeof v !== 'string') return false
+    const t = v.trim()
+    return t !== '' && t !== '[]'
+  })
+}
+
+/**
+ * Puts a returning patient on the waiting list. When the record already holds a finished
+ * visit, a fixed copy of it goes into the visit history and the prescription starts empty;
+ * everything else stays in the file for the doctor to update.
+ */
+export function beginVisit(r: SavedRecord, at: number): SavedRecord {
+  const waiting = { status: 'waiting' as const, at }
+  if (r.visit?.status === 'waiting' || !hasClinicalData(r)) return { ...r, visit: waiting }
+  const snapshot: VisitSnapshot = { at: r.visit?.at ?? r.updatedAt ?? r.createdAt, values: { ...r.values } }
+  return {
+    ...r,
+    visits: [...(r.visits ?? []), snapshot],
+    values: { ...r.values, treatments: '[]' },
+    visit: waiting,
+  }
 }
 
 export async function loadRecords(): Promise<SavedRecord[]> {
@@ -97,6 +128,7 @@ export async function setVisitStatus(id: string, status: 'waiting' | 'seen'): Pr
   const idx = records.findIndex((r) => r.id === id)
   if (idx === -1) return
   const now = Date.now()
-  records[idx] = { ...records[idx], visit: { status, at: now }, updatedAt: now }
+  const r = records[idx]
+  records[idx] = status === 'waiting' ? { ...beginVisit(r, now), updatedAt: now } : { ...r, visit: { status, at: now }, updatedAt: now }
   await saveRecords(records)
 }

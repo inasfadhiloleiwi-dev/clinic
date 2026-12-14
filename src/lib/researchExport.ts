@@ -45,18 +45,28 @@ export async function exportResearchExcel(options: { from?: string; to?: string 
   for (const category of ['Woman', 'Child', 'Geriatric']) {
     const rows = records.filter((r) => r.category === category)
     if (rows.length === 0) continue
+    // One row per visit: earlier visits of a returning patient, then the current one.
+    const visits: { r: SavedRecord; values: Record<string, string>; at: number; n: number; total: number }[] = []
+    for (const r of rows.sort((a, b) => a.createdAt - b.createdAt)) {
+      const past = r.visits ?? []
+      const total = past.length + 1
+      past.forEach((v, i) => visits.push({ r, values: v.values, at: v.at, n: i + 1, total }))
+      visits.push({ r, values: r.values, at: past.length ? (r.visit?.at ?? r.updatedAt) : r.createdAt, n: total, total })
+    }
     const keys = new Set<string>()
-    for (const r of rows) for (const k of Object.keys(r.values)) if (!hidden.has(k)) keys.add(k)
+    for (const v of visits) for (const k of Object.keys(v.values)) if (!hidden.has(k)) keys.add(k)
     const columns = [...keys].sort()
     const data = []
-    for (const r of rows.sort((a, b) => a.createdAt - b.createdAt)) {
+    for (const v of visits) {
       const row: Record<string, string | number> = {
-        Code: await codeFor(r),
-        'Visit date': new Date(r.createdAt).toISOString().slice(0, 10),
+        Code: await codeFor(v.r),
+        'Visit no.': v.n,
+        'Visits total': v.total,
+        'Visit date': new Date(v.at).toISOString().slice(0, 10),
       }
       for (const k of columns) {
-        const v = r.values[k] ?? ''
-        row[k] = k === 'treatments' ? drugNames(v) : cell(v)
+        const val = v.values[k] ?? ''
+        row[k] = k === 'treatments' ? drugNames(val) : cell(val)
       }
       data.push(row)
     }
@@ -69,6 +79,7 @@ export async function exportResearchExcel(options: { from?: string; to?: string 
     { Item: 'Patients', Value: records.length },
     { Item: 'Removed fields', Value: IDENTIFYING_KEYS.join(', ') },
     { Item: 'Code', Value: 'Stable per patient (W = woman, C = child, G = geriatric)' },
+    { Item: 'Visits', Value: 'One row per visit; a returning patient keeps the same code with Visit no. 1, 2, 3…' },
   ]
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(about), 'About')
   XLSX.writeFile(workbook, `research_export_${new Date().toISOString().slice(0, 10)}.xlsx`)

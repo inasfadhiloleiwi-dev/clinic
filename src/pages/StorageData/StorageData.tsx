@@ -12,6 +12,7 @@ import {
   setVisitStatus,
 } from '../../lib/patients'
 import InputData from '../InputData/InputData'
+import VisitHistory from './VisitHistory'
 import FullModal from '../../components/FullModal/FullModal'
 import PageHeaderNavigation from '../../components/navigationpage/HeaderNavigation'
 import FilterSearch from '../../components/Filter_Search/FilterSearch'
@@ -518,6 +519,10 @@ export default function StorageData({ onSaveInput }: StorageDataProps) {
         title={modalEditingId ? 'Edit Patient' : 'Input Patient'}
         onClose={handleCloseInputModal}
       >
+        {isDoctorRole && modalEditingId && (() => {
+          const current = records.find((r) => r.id === modalEditingId)
+          return current ? <VisitHistory record={current} /> : null
+        })()}
         <InputData
           editingId={modalEditingId}
           initialValues={modalEditValues}

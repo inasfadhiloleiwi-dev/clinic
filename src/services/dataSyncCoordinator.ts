@@ -7,7 +7,7 @@
  * devices (phone, clinic PC, home PC) can add and edit records without overwriting
  * each other's work.
  */
-import { loadRecords, saveRecords, type SavedRecord } from '../lib/patients'
+import { beginVisit, loadRecords, saveRecords, type SavedRecord } from '../lib/patients'
 import { loadTreatments, saveTreatments, type SavedTreatment } from '../lib/treatments'
 import { loadDeletions, mergeDeletions, saveDeletions, type DeletionMap } from '../lib/deletions'
 import { getStoredDriveToken, readJsonFromDrive, writeJsonToDrive } from './googleDriveService'
@@ -101,10 +101,13 @@ async function syncFrontDesk(): Promise<boolean> {
     }
     // The secretary changed this record since the last exchange: her front-desk fields win.
       if ((f.updatedAt ?? 0) > (p.frontAt ?? 0)) {
+      // The secretary put a returning patient on the waiting list: start a new visit.
+      const base =
+        f.visit?.status === 'waiting' && (f.visit.at ?? 0) > (p.visit?.at ?? 0) ? beginVisit(p, f.visit.at) : p
       const merged: SavedRecord = {
-        ...p,
+        ...base,
         category: f.category ?? p.category,
-        values: { ...p.values, ...incoming },
+        values: { ...base.values, ...incoming },
         visit: (f.visit?.at ?? 0) > (p.visit?.at ?? 0) ? f.visit : p.visit,
         updatedAt: Math.max(p.updatedAt ?? 0, f.updatedAt ?? 0),
         frontAt: f.updatedAt,
