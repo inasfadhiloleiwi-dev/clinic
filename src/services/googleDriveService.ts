@@ -599,3 +599,19 @@ export async function removeFilePermission(fileId: string, permissionId: string)
   const res = await driveRequest(`/files/${fileId}/permissions/${permissionId}`, token, { method: 'DELETE' })
   if (!res.ok && res.status !== 404) throw new Error(formatGoogleOAuthError(await readDriveApiError(res)))
 }
+
+/**
+ * True when the signed-in account owns clinic data made by this app (the doctor's Drive).
+ * Read-only: creates nothing, so it is safe to call for team members too.
+ */
+export async function ownsClinicData(fileNames: string[]): Promise<boolean> {
+  const token = requireToken()
+  const names = fileNames.map((n) => `name='${n.replace(/'/g, "\\'")}'`).join(' or ')
+  const q = encodeURIComponent(`(${names}) and 'me' in owners and trashed=false`)
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&pageSize=1`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) return false
+  const data = (await res.json()) as { files?: unknown[] }
+  return Boolean(data.files?.length)
+}

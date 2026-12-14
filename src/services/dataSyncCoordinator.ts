@@ -147,7 +147,10 @@ async function syncFrontDesk(): Promise<boolean> {
 /** Two-way merge between this device and Drive. */
 export async function syncWithDrive(): Promise<void> {
   if (!driveReady()) throw new Error('Google Drive is not connected')
-  const role = getAuthSession()?.role ?? 'doctor'
+  const session = getAuthSession()
+  // Not signed in to a role yet (login screen): never touch Drive, so nothing is created in a member's Drive.
+  if (!session) return
+  const role = session.role
   if (role !== 'doctor') {
     // Team members read and write the doctor's shared files directly; just refresh the screen.
     setLastSyncTimestamp(Date.now())

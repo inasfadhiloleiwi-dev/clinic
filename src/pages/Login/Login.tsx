@@ -14,13 +14,14 @@ import {
   type UserRole,
 } from '../../lib/auth'
 import { formatGoogleOAuthError } from '../../lib/googleOAuthHelp'
-import { getStoredDriveToken } from '../../services/googleDriveService'
-import { DATA_FOLDER_NAME } from '../../services/storageConstants'
+import { getStoredDriveToken, ownsClinicData } from '../../services/googleDriveService'
+import { DATA_FOLDER_NAME, PATIENTS_FILE } from '../../services/storageConstants'
 import { getDriveAccountEmail, isDriveAccountLinked, setStorageBackendMode } from '../../services/syncPreferences'
 import { Bi } from '../../i18n/bi'
 import {
   confirmMemberLink,
   getMemberLink,
+  TEAM_MEMBERS_FILE,
   linkMemberFromPicked,
   type MemberRole,
 } from '../../services/teamService'
@@ -88,6 +89,36 @@ export default function Login({ onSuccess }: LoginProps) {
       setGoogleUser(user)
     })
   }, [finishLogin])
+
+  // The account decides the role: the doctor's own Drive holds the clinic files, and a
+  // linked team member has a saved link. Only a brand-new account sees the role choice.
+  const [detecting, setDetecting] = useState(false)
+  useEffect(() => {
+    if (!googleUser || !isDriveReadyForUser(googleUser.email)) return
+    const link = getMemberLink(googleUser.email)
+    if (link) {
+      setWho(link.role)
+      return
+    }
+    let cancelled = false
+    setDetecting(true)
+    void ownsClinicData([TEAM_MEMBERS_FILE, PATIENTS_FILE])
+      .then((isDoctor) => {
+        if (cancelled) return
+        if (isDoctor) {
+          localStorage.setItem(WHO_KEY, 'doctor')
+          setWho('doctor')
+        } else if (who === 'doctor') {
+          // Not the clinic owner: never offer the doctor screen to this account by default.
+          setWho(null)
+        }
+      })
+      .finally(() => !cancelled && setDetecting(false))
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [googleUser])
 
   // A team member who already linked this device goes straight in.
   useEffect(() => {
@@ -249,7 +280,11 @@ export default function Login({ onSuccess }: LoginProps) {
             </>
           )}
 
-          {currentStep === 2 && googleUser && !who && (
+          {currentStep === 2 && googleUser && detecting && (
+            <p className={styles.driveHint}>…</p>
+          )}
+
+          {currentStep === 2 && googleUser && !detecting && !who && (
             <>
               <h2 className={styles.stepTitle}>Step 2 — Who are you? · من أنت؟</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.75rem' }}>
@@ -265,7 +300,7 @@ export default function Login({ onSuccess }: LoginProps) {
             </>
           )}
 
-          {currentStep === 2 && googleUser && (who === 'secretary' || who === 'pharmacy') && (
+          {currentStep === 2 && googleUser && !detecting && (who === 'secretary' || who === 'pharmacy') && (
             <>
               <h2 className={styles.stepTitle}>{WHO_LABEL[who]}</h2>
               <p className={styles.driveHint} dir="rtl">
@@ -290,7 +325,7 @@ export default function Login({ onSuccess }: LoginProps) {
             </>
           )}
 
-          {currentStep === 2 && googleUser && who === 'doctor' && (
+          {currentStep === 2 && googleUser && !detecting && who === 'doctor' && (
             <>
               <h2 className={styles.stepTitle}>Step 2 — Doctor · الطبيبة</h2>
               <p className={styles.driveHint} dir="rtl">

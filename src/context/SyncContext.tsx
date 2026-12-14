@@ -159,7 +159,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         try {
           await syncWithDrive()
           markSyncSuccess()
-          if ((getAuthSession()?.role ?? 'doctor') === 'doctor') {
+          if (getAuthSession()?.role === 'doctor') {
             void ensureDailyBackup().catch((e) => console.warn('Daily backup skipped:', e))
           }
           return true
